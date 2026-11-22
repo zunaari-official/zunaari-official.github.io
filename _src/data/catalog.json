@@ -120,6 +120,10 @@
     {
       "slug": "home",
       "title": "Home"
+    },
+    {
+      "slug": "ignition",
+      "title": "IGNITION"
     }
   ],
   "recordings": [
@@ -319,6 +323,15 @@
       "work": "home",
       "versionLabel": null,
       "displayArtist": "AIRI",
+      "durationMs": null,
+      "lyricsType": null,
+      "credits": []
+    },
+    {
+      "slug": "ignition",
+      "work": "ignition",
+      "versionLabel": null,
+      "displayArtist": "DJ Nova",
       "durationMs": null,
       "lyricsType": null,
       "credits": []
@@ -610,6 +623,31 @@
   ],
   "videos": [
     {
+      "id": "YbQP6RQBBlg",
+      "slug": "dj-nova-ignition",
+      "recording": "ignition",
+      "kind": "official-music-video",
+      "published": "2026-11-22",
+      "title": "DJ Nova – IGNITION",
+      "subtitle": "Instrumental Trance ・ Official Music Video",
+      "image": {
+        "base": "images/works/ignition",
+        "widths": [
+          640,
+          960,
+          1280
+        ],
+        "src": 960,
+        "width": 960,
+        "height": 540,
+        "alt": "DJ Nova – IGNITION サムネイル"
+      },
+      "description": {
+        "ja": "暗闇に灯る光のリングから、すべてが動き出す。巨大な装置が鼓動とともに目を覚ます、DJ NovaのInstrumental Trance。",
+        "en": "In the dark, a ring of light flickers on — a high-energy instrumental trance track where DJ Nova brings a massive circular machine to life, ring by ring."
+      }
+    },
+    {
       "id": "oEqs0bYfeS0",
       "slug": "sora-neon-run",
       "recording": "neon-run",
@@ -652,7 +690,7 @@
     }
   ],
   "home": {
-    "latestVideo": "oEqs0bYfeS0",
+    "latestVideo": "YbQP6RQBBlg",
     "releases": [
       "between-signal-and-light",
       "first-light",
