@@ -124,6 +124,10 @@
     {
       "slug": "ignition",
       "title": "IGNITION"
+    },
+    {
+      "slug": "across-a-thousand-shores",
+      "title": "Across a Thousand Shores"
     }
   ],
   "recordings": [
@@ -332,6 +336,15 @@
       "work": "ignition",
       "versionLabel": null,
       "displayArtist": "DJ Nova",
+      "durationMs": null,
+      "lyricsType": null,
+      "credits": []
+    },
+    {
+      "slug": "across-a-thousand-shores",
+      "work": "across-a-thousand-shores",
+      "versionLabel": null,
+      "displayArtist": "AIRI",
       "durationMs": null,
       "lyricsType": null,
       "credits": []
@@ -623,6 +636,31 @@
   ],
   "videos": [
     {
+      "id": "2PR0Nn-exRs",
+      "slug": "airi-across-a-thousand-shores",
+      "recording": "across-a-thousand-shores",
+      "kind": "official-music-video",
+      "published": "2026-11-29",
+      "title": "AIRI – Across a Thousand Shores",
+      "subtitle": "Emotional Uplifting Trance ・ Official Music Video",
+      "image": {
+        "base": "images/works/across-a-thousand-shores",
+        "widths": [
+          640,
+          960,
+          1280
+        ],
+        "src": 960,
+        "width": 960,
+        "height": 540,
+        "alt": "AIRI – Across a Thousand Shores サムネイル"
+      },
+      "description": {
+        "ja": "インドネシアの島々と海、その風景から生まれた旅の物語。国境を越えて人と人をつなぐ希望と光を描いた、AIRIのEmotional Uplifting Trance。",
+        "en": "Inspired by the islands, oceans and landscapes of Indonesia — an emotional uplifting trance journey where AIRI sings of hope, connection and the light that brings us together beyond borders."
+      }
+    },
+    {
       "id": "YbQP6RQBBlg",
       "slug": "dj-nova-ignition",
       "recording": "ignition",
@@ -690,7 +728,7 @@
     }
   ],
   "home": {
-    "latestVideo": "YbQP6RQBBlg",
+    "latestVideo": "2PR0Nn-exRs",
     "releases": [
       "between-signal-and-light",
       "first-light",
