@@ -4,19 +4,6 @@
    Home（index.html）では読み込まない。色・文字・部品は style.css の変数と部品を使う。
    ========================================================= */
 
-/* 支援技術にだけ読ませる文字 */
-.visually-hidden {
-  position: absolute;
-  width: 1px;
-  height: 1px;
-  padding: 0;
-  margin: -1px;
-  overflow: hidden;
-  clip: rect(0 0 0 0);
-  white-space: nowrap;
-  border: 0;
-}
-
 /* PC幅ではヘッダーが固定表示なので、本文がヘッダーの裏に隠れないよう余白を取る
    （768px以下はヘッダーが文書の流れに沿って貼り付くため不要） */
 .subpage main {
@@ -497,6 +484,123 @@ section > p.library-empty {
   margin-top: 0;
 }
 
+/* ---------- 楽曲ページのMV（押したときだけ YouTube を読み込む） ---------- */
+.mv-player {
+  position: relative;
+  aspect-ratio: 16 / 9;
+  border-radius: 10px;
+  overflow: hidden;
+  background: var(--bg-elevated);
+  border: 1px solid var(--border-subtle);
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.45);
+}
+
+.mv-player__poster,
+.mv-player iframe {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+  border: 0;
+}
+
+.mv-player__poster img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+/* 再生ボタン：金の縁取りの円と三角（サイトのボタンと同じ色づかい） */
+.mv-player__play {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 4.5rem;
+  height: 4.5rem;
+  margin: -2.25rem 0 0 -2.25rem;
+  border-radius: 50%;
+  border: 1px solid var(--color-gold);
+  background: rgba(5, 6, 12, 0.6);
+  box-shadow: 0 0 24px rgba(0, 0, 0, 0.5);
+  transition: background 0.35s ease, box-shadow 0.35s ease, border-color 0.35s ease;
+}
+
+.mv-player__play::after {
+  content: "";
+  position: absolute;
+  top: 50%;
+  left: 54%;
+  transform: translate(-50%, -50%);
+  border-style: solid;
+  border-width: 0.75rem 0 0.75rem 1.2rem;
+  border-color: transparent transparent transparent var(--color-gold);
+}
+
+.mv-player__poster:hover .mv-player__play,
+.mv-player__poster:focus-visible .mv-player__play {
+  background: linear-gradient(120deg, var(--color-blue), var(--color-purple));
+  border-color: transparent;
+  box-shadow: 0 0 24px var(--glow-purple);
+}
+
+.mv-player__poster:hover .mv-player__play::after,
+.mv-player__poster:focus-visible .mv-player__play::after {
+  border-left-color: #ffffff;
+}
+
+.mv-player__poster:focus-visible {
+  outline: 2px solid var(--color-gold);
+  outline-offset: -4px;
+}
+
+/* 楽曲ページの本文と同じく左揃え（Home 用の「section > p」の中央揃え・幅の制限を打ち消す） */
+.mv > p {
+  max-width: none;
+  margin-left: 0;
+  margin-right: 0;
+  margin-bottom: 0;
+  text-align: left;
+}
+
+.mv-note {
+  color: var(--text-en);
+  font-size: 0.78rem;
+  margin-top: 0.6rem;
+}
+
+.mv-title {
+  font-size: 1.2rem;
+  margin-top: 1.5rem;
+  overflow-wrap: anywhere;
+}
+
+.mv-subtitle {
+  color: var(--color-gold);
+  font-size: 0.78rem;
+  letter-spacing: 0.06em;
+  margin-top: 0.35rem;
+}
+
+.mv-text {
+  color: var(--text-secondary);
+  font-size: 0.95rem;
+  line-height: 1.8;
+  margin-top: 0.85rem;
+}
+
+.mv-text.en {
+  color: var(--text-en);
+  font-size: 0.85rem;
+  font-style: italic;
+  margin-top: 0.4rem;
+}
+
+.mv-direct .button {
+  margin-top: 1.25rem;
+}
+
 /* ---------- スマートフォン ---------- */
 @media (max-width: 768px) {
   .subpage main {
@@ -522,6 +626,17 @@ section > p.library-empty {
 
   .detail__cover {
     max-width: 360px;
+  }
+
+  .mv-player__play {
+    width: 3.75rem;
+    height: 3.75rem;
+    margin: -1.875rem 0 0 -1.875rem;
+  }
+
+  .mv-direct .button {
+    display: block;
+    text-align: center;
   }
 
   .library-item {

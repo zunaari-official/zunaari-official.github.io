@@ -69,17 +69,33 @@
   </nav>
 
   <article class="detail">
-    <div class="detail__hero">
-      <img class="detail__cover detail__cover--wide" src="/images/works/ignition-960.webp" srcset="/images/works/ignition-640.webp 640w, /images/works/ignition-960.webp 960w, /images/works/ignition-1280.webp 1280w" sizes="(max-width: 767px) calc(100vw - 2.5rem), 360px" width="960" height="540" fetchpriority="high" decoding="async" alt="DJ Nova – IGNITION サムネイル">
+    <div class="detail__hero detail__hero--text">
       <div class="detail__body">
         <p class="detail__kicker">Music / 楽曲</p>
         <h1>IGNITION</h1>
         <p class="detail__artist">DJ Nova</p>
         <ul class="listen-links">
-          <li><a class="button" href="https://youtu.be/YbQP6RQBBlg" target="_blank" rel="noopener noreferrer">MVを見る / Watch MV</a></li>
+          <li><a class="button" href="#mv">MVを見る / Watch MV</a></li>
         </ul>
       </div>
     </div>
+
+    <section class="detail__section mv" id="mv" aria-labelledby="mv-heading">
+      <h2 id="mv-heading">Music Video / ミュージックビデオ</h2>
+      <div class="mv-player" data-video-id="YbQP6RQBBlg" data-title="DJ Nova – IGNITION">
+        <a class="mv-player__poster" href="https://youtu.be/YbQP6RQBBlg" target="_blank" rel="noopener noreferrer">
+          <img src="/images/works/ignition-960.webp" srcset="/images/works/ignition-640.webp 640w, /images/works/ignition-960.webp 960w, /images/works/ignition-1280.webp 1280w" sizes="(max-width: 767px) calc(100vw - 2.5rem), 912px" width="960" height="540" fetchpriority="high" decoding="async" alt="DJ Nova – IGNITION サムネイル">
+          <span class="mv-player__play" aria-hidden="true"></span>
+          <span class="visually-hidden">再生する（DJ Nova – IGNITION）</span>
+        </a>
+      </div>
+      <p class="mv-note">再生すると YouTube から動画を読み込みます。 / The video loads from YouTube when you press play.</p>
+      <h3 class="mv-title">DJ Nova – IGNITION</h3>
+      <p class="mv-subtitle">Instrumental Trance ・ Official Music Video ・ YouTube公開日 <time datetime="2026-11-22">2026.11.22</time></p>
+      <p class="mv-text">暗闇に灯る光のリングから、すべてが動き出す。巨大な装置が鼓動とともに目を覚ます、DJ NovaのInstrumental Trance。</p>
+      <p class="mv-text en">In the dark, a ring of light flickers on — a high-energy instrumental trance track where DJ Nova brings a massive circular machine to life, ring by ring.</p>
+      <p class="mv-direct"><a class="button" href="https://youtu.be/YbQP6RQBBlg" target="_blank" rel="noopener noreferrer">YouTubeで見る / Watch on YouTube</a></p>
+    </section>
 
     <section class="detail__section" aria-labelledby="recordings-heading">
       <h2 id="recordings-heading">音源と収録 / Recordings</h2>
@@ -89,7 +105,7 @@
         <p class="recording__meta">DJ Nova</p>
         <p class="recording__label">YouTube</p>
         <ul class="appearances">
-          <li>DJ Nova – IGNITION <span class="appearances__meta">Official MV ・ YouTube公開日 <time datetime="2026-11-22">2026.11.22</time></span> <a class="appearances__listen" href="https://youtu.be/YbQP6RQBBlg" target="_blank" rel="noopener noreferrer">MVを見る<span class="visually-hidden">（DJ Nova – IGNITION）</span></a></li>
+          <li>DJ Nova – IGNITION <span class="appearances__meta">Official MV ・ YouTube公開日 <time datetime="2026-11-22">2026.11.22</time></span></li>
         </ul>
       </li>
       </ul>
@@ -105,5 +121,6 @@
   </footer>
 
   <script src="/js/main.js" defer></script>
+  <script src="/js/mv.js" defer></script>
 </body>
 </html>

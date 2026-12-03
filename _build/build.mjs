@@ -301,6 +301,45 @@ function homeLatest(v) {
   ];
 }
 
+// Latest の下に並べる過去のMV：画像と解説がそろった公式MVのうち、Latest 以外を YouTube公開日の新しい順に最大2本
+const HOME_MORE_VIDEOS = 2;
+const moreVideos = (latestVideo) => [...videos.values()]
+  .filter((v) => v.kind === 'official-music-video' && v.image && v.description && v.id !== latestVideo.id)
+  .sort((a, b) => b.published.localeCompare(a.published) || a.slug.localeCompare(b.slug))
+  .slice(0, HOME_MORE_VIDEOS);
+function homeMoreVideos(list) {
+  if (!list.length) return [];
+  return [
+    '    <div class="latest-more">',
+    '      <h3 class="latest-more__heading reveal">More Music Videos / これまでのMV</h3>',
+    '      <ul class="latest-more__list">',
+    ...list.flatMap((v) => {
+      const img = v.image;
+      const work = works.get(recordings.get(v.recording).work);
+      const page = musicPages.has(work.slug) ? `music/${work.slug}/` : null;
+      return [
+        `        <li class="mini-video reveal" id="latest-more-${v.slug}">`,
+        `          <a class="mini-video__thumb" href="https://youtu.be/${v.id}" ${ext}>`,
+        `            <img src="${img.base}-640.webp" srcset="${img.widths.map((w) => `${img.base}-${w}.webp ${w}w`).join(', ')}" sizes="(max-width: 600px) 40vw, (max-width: 1100px) 45vw, 520px" width="${img.width}" height="${img.height}" loading="lazy" decoding="async" alt="${esc(img.alt)}">`,
+        `            <span class="visually-hidden">（YouTubeで見る）</span>`,
+        '          </a>',
+        '          <div class="mini-video__body">',
+        `            <h4>${page ? `<a href="${page}">${esc(v.title)}</a>` : esc(v.title)}</h4>`,
+        `            <p class="mini-video__meta">${esc(v.subtitle)}</p>`,
+        `            <p class="mini-video__date">YouTube公開日 <time datetime="${v.published}">${dots(v.published)}</time></p>`,
+        '            <p class="mini-video__links">',
+        ...(page ? [`              <a href="${page}">楽曲ページ / Music</a>`] : []),
+        `              <a href="https://youtu.be/${v.id}" ${ext}>YouTubeで見る<span class="visually-hidden">（${esc(v.title)}）</span></a>`,
+        '            </p>',
+        '          </div>',
+        '        </li>',
+      ];
+    }),
+    '      </ul>',
+    '    </div>',
+  ];
+}
+
 // load：'lazy'（既定・Home）／'eager'（画面の最初に見える）／'priority'（最初に見える中で最優先。LCP の対象）
 // reveal：Home のスクロール表示の演出。子ページでは付けない（JS を待たずに描画するため）
 function releaseCard(rel, { coverHref, coverLabel, pathPrefix, titleHref, heading = 'h3', load = 'lazy', reveal = true }) {
@@ -468,7 +507,7 @@ const coverOg = (cover, type) => (OG_IMAGE === 'common' ? { ...defaultOg, type }
 // 5. 各ページ
 // ---------------------------------------------------------------------------
 const listenLinks = (items) => items.length
-  ? ['        <ul class="listen-links">', ...items.map(([href, label]) => `          <li><a class="button" href="${esc(href)}" ${ext}>${label}</a></li>`), '        </ul>']
+  ? ['        <ul class="listen-links">', ...items.map(([href, label, inPage]) => `          <li><a class="button" href="${esc(href)}"${inPage ? '' : ` ${ext}`}>${label}</a></li>`), '        </ul>']
   : [];
 
 const coverImg = (cover) => {
@@ -483,9 +522,41 @@ const wideOg = (img, type) => {
   return { type, card: 'summary_large_image', image: { path: `${img.base}-${w}.webp`, width: w, height: Math.round((w * img.height) / img.width), alt: img.alt } };
 };
 
+// 楽曲ページのMV：サムネイルを押したときだけ YouTube の埋め込みを読み込む（js/mv.js）。
+// JS が動かないときはサムネイルが YouTube へのリンクとして働く。埋め込みとは別に「YouTubeで見る」も必ず置く。
+// リンクの役割：上部の「MVを見る」＝このMV欄へ移動、MV欄のサムネイル＝ページ内で再生、「YouTubeで見る」＝YouTubeを新しいタブで開く（外部へはここだけ）。
+// 音源と収録（Recordings）のこのMVの行は記録（題名・公開日）だけを残し、リンクは重ねない
+function mvSection(v) {
+  const img = v.image;
+  return [
+    '    <section class="detail__section mv" id="mv" aria-labelledby="mv-heading">',
+    '      <h2 id="mv-heading">Music Video / ミュージックビデオ</h2>',
+    `      <div class="mv-player" data-video-id="${v.id}" data-title="${esc(v.title)}">`,
+    `        <a class="mv-player__poster" href="https://youtu.be/${v.id}" ${ext}>`,
+    `          <img src="/${img.base}-${img.src}.webp" srcset="${img.widths.map((w) => `/${img.base}-${w}.webp ${w}w`).join(', ')}" sizes="(max-width: 767px) calc(100vw - 2.5rem), 912px" width="${img.width}" height="${img.height}" fetchpriority="high" decoding="async" alt="${esc(img.alt)}">`,
+    '          <span class="mv-player__play" aria-hidden="true"></span>',
+    `          <span class="visually-hidden">再生する（${esc(v.title)}）</span>`,
+    '        </a>',
+    '      </div>',
+    '      <p class="mv-note">再生すると YouTube から動画を読み込みます。 / The video loads from YouTube when you press play.</p>',
+    `      <h3 class="mv-title">${esc(v.title)}</h3>`,
+    ...(v.subtitle ? [`      <p class="mv-subtitle">${esc(v.subtitle)} ・ YouTube公開日 <time datetime="${v.published}">${dots(v.published)}</time></p>`] : []),
+    ...(v.description ? [
+      `      <p class="mv-text">${esc(v.description.ja)}</p>`,
+      `      <p class="mv-text en">${esc(v.description.en)}</p>`,
+    ] : []),
+    `      <p class="mv-direct"><a class="button" href="https://youtu.be/${v.id}" ${ext}>YouTubeで見る / Watch on YouTube</a></p>`,
+    '    </section>',
+    '',
+  ];
+}
+
 function musicDetail(work) {
   const recs = recordingsOf(work.slug);
-  const cover = coverOf(work.slug);
+  const mv = recs.flatMap((r) => videosOf(r.slug)).filter((v) => v.kind === 'official-music-video' && v.image).at(-1) || null;
+  // 先頭の画像がMVのサムネイルと同じなら、同じ画像を2回出さないよう先頭は文字だけにし、MVの欄で見せる
+  const coverRaw = coverOf(work.slug);
+  const cover = coverRaw && mv && !coverRaw.square && coverRaw.base === mv.image.base ? null : coverRaw;
   const artistsShown = [...new Set(recs.map((r) => r.displayArtist))].join(' / ');
   const allApps = recs.flatMap((r) => appearances.get(r.slug) || []);
   const allVideos = recs.flatMap((r) => videosOf(r.slug));
@@ -517,7 +588,7 @@ function musicDetail(work) {
       ...(vids.length ? [
         '        <p class="recording__label">YouTube</p>',
         '        <ul class="appearances">',
-        ...vids.map((v) => `          <li>${esc(v.title)} <span class="appearances__meta">${v.kind === 'official-music-video' ? 'Official MV' : '音源 / Audio'} ・ YouTube公開日 <time datetime="${v.published}">${dots(v.published)}</time></span> <a class="appearances__listen" href="https://youtu.be/${v.id}" ${ext}>${VIDEO_ACTION[v.kind].short}<span class="visually-hidden">（${esc(v.title)}）</span></a></li>`),
+        ...vids.map((v) => `          <li>${esc(v.title)} <span class="appearances__meta">${v.kind === 'official-music-video' ? 'Official MV' : '音源 / Audio'} ・ YouTube公開日 <time datetime="${v.published}">${dots(v.published)}</time></span>${v === mv ? '' : ` <a class="appearances__listen" href="https://youtu.be/${v.id}" ${ext}>${VIDEO_ACTION[v.kind].short}<span class="visually-hidden">（${esc(v.title)}）</span></a>`}</li>`),
         '        </ul>',
       ] : []),
       '      </li>',
@@ -534,11 +605,12 @@ function musicDetail(work) {
     ...(recs.length > 1 ? [`        <p class="detail__facts">音源 ${recs.length} / ${recs.length} recordings</p>`] : []),
     ...listenLinks([
       ...(heroSpotify ? [[heroSpotify, 'Spotifyで聴く / Listen on Spotify']] : []),
-      ...(heroVideo ? [[`https://youtu.be/${heroVideo.id}`, VIDEO_ACTION[heroVideo.kind].full]] : []),
+      ...(heroVideo ? [heroVideo === mv ? ['#mv', VIDEO_ACTION[heroVideo.kind].full, true] : [`https://youtu.be/${heroVideo.id}`, VIDEO_ACTION[heroVideo.kind].full]] : []),
     ]),
     '      </div>',
     '    </div>',
     '',
+    ...(mv ? mvSection(mv) : []),
     '    <section class="detail__section" aria-labelledby="recordings-heading">',
     '      <h2 id="recordings-heading">音源と収録 / Recordings</h2>',
     '      <ul class="recording-list">',
@@ -553,10 +625,11 @@ function musicDetail(work) {
     path: musicUrl(work.slug),
     title: `${work.title} | Music | zunaari music`,
     description,
-    og: !cover ? { ...defaultOg, type: 'music.song' } : cover.square ? coverOg(cover, 'music.song') : wideOg(cover, 'music.song'),
+    og: !coverRaw ? { ...defaultOg, type: 'music.song' } : coverRaw.square ? coverOg(coverRaw, 'music.song') : wideOg(coverRaw, 'music.song'),
     crumbs: [['Home', '/'], ['Music', '/music/'], [work.title]],
     nav: 'music/*',
     body,
+    scripts: mv ? ['/js/mv.js'] : [],
   }));
 }
 
@@ -759,7 +832,7 @@ const outputs = new Map();
 {
   const path = join(ROOT, 'index.html');
   let html = readFileSync(path, 'utf8').replace(/\r\n/g, '\n');
-  html = replaceRegion(html, 'home-latest', homeLatest(latest));
+  html = replaceRegion(html, 'home-latest', [...homeLatest(latest), ...homeMoreVideos(moreVideos(latest))]);
   html = replaceRegion(html, 'home-releases', homeReleases(homeReleaseSlugs));
   html = replaceRegion(html, 'site-nav', navItems({ home: true }));
   outputs.set('index.html', html);
