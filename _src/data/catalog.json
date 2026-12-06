@@ -133,6 +133,21 @@
     {
       "slug": "break-the-system",
       "title": "Break the System"
+    },
+    {
+      "slug": "crimson-horizon",
+      "title": "Crimson Horizon",
+      "series": ["Journey Series"]
+    },
+    {
+      "slug": "lionheart-rising",
+      "title": "Lionheart Rising",
+      "series": ["Journey Series"]
+    },
+    {
+      "slug": "the-light-we-carry",
+      "title": "The Light We Carry",
+      "series": ["Journey Series"]
     }
   ],
   "recordings": [
@@ -359,6 +374,33 @@
       "work": "break-the-system",
       "versionLabel": null,
       "displayArtist": "SORA",
+      "durationMs": null,
+      "lyricsType": null,
+      "credits": []
+    },
+    {
+      "slug": "crimson-horizon",
+      "work": "crimson-horizon",
+      "versionLabel": null,
+      "displayArtist": "SORA",
+      "durationMs": null,
+      "lyricsType": null,
+      "credits": []
+    },
+    {
+      "slug": "lionheart-rising",
+      "work": "lionheart-rising",
+      "versionLabel": null,
+      "displayArtist": "SORA",
+      "durationMs": null,
+      "lyricsType": null,
+      "credits": []
+    },
+    {
+      "slug": "the-light-we-carry",
+      "work": "the-light-we-carry",
+      "versionLabel": null,
+      "displayArtist": "AIRI",
       "durationMs": null,
       "lyricsType": null,
       "credits": []
@@ -756,6 +798,30 @@
       "kind": "official-music-video",
       "published": "2026-11-08",
       "title": "AIRI – Home"
+    },
+    {
+      "id": "BtC-JpIOuJk",
+      "slug": "airi-the-light-we-carry",
+      "recording": "the-light-we-carry",
+      "kind": "video",
+      "published": "2026-09-05",
+      "title": "AIRI – The Light We Carry"
+    },
+    {
+      "id": "DcXhp2BZLvU",
+      "slug": "sora-lionheart-rising",
+      "recording": "lionheart-rising",
+      "kind": "video",
+      "published": "2026-08-22",
+      "title": "SORA – Lionheart Rising"
+    },
+    {
+      "id": "igXVsQDU3Ps",
+      "slug": "sora-crimson-horizon",
+      "recording": "crimson-horizon",
+      "kind": "video",
+      "published": "2026-08-01",
+      "title": "SORA – Crimson Horizon"
     },
     {
       "id": "zr_oEHVYhuw",

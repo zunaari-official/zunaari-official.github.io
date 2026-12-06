@@ -69,8 +69,8 @@ const ENUM = {
   participation: ['main', 'featured', 'with'],
   role: ['vocal', 'dj', 'instrumental'],
   // official-music-video = 公式MV（「MVを見る」）、audio = 配信版と同じ音源と確認済みの動画（「YouTubeで聴く」）、
-  // null = 未分類（ページには出さない）
-  videoKind: ['official-music-video', 'audio', null],
+  // video = 公式チャンネルの楽曲動画（MVとは表示しない。「YouTubeで見る」）、null = 未分類（ページには出さない）
+  videoKind: ['official-music-video', 'audio', 'video', null],
 };
 const SLUG = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
 const DATE = /^\d{4}-\d{2}-\d{2}$/;
@@ -256,7 +256,9 @@ for (const rel of [...releases.values()].sort((a, b) => a.releaseDate.localeComp
 }
 // ページに出す動画は種別を確認したものだけ（kind が null の動画は出さない）
 const videosOf = (recSlug) => [...videos.values()].filter((v) => v.recording === recSlug && v.kind).sort((a, b) => a.published.localeCompare(b.published));
-const VIDEO_ACTION = { 'official-music-video': { full: 'MVを見る / Watch MV', short: 'MVを見る' }, audio: { full: 'YouTubeで聴く / Listen on YouTube', short: 'YouTubeで聴く' } };
+const VIDEO_ACTION = { 'official-music-video': { full: 'MVを見る / Watch MV', short: 'MVを見る' }, audio: { full: 'YouTubeで聴く / Listen on YouTube', short: 'YouTubeで聴く' }, video: { full: 'YouTubeで見る / Watch on YouTube', short: 'YouTubeで見る' } };
+// 音源欄の種別の表示（video は種別を出さず、YouTube公開日だけ）
+const VIDEO_LABEL = { 'official-music-video': 'Official MV', audio: '音源 / Audio' };
 const recTitle = (r) => r.title ?? works.get(r.work).title;
 const recordingsOf = (workSlug) => [...recordings.values()].filter((r) => r.work === workSlug);
 // 楽曲に関係する確認済みの日付（配信日・YouTube公開日）。並べ替えと年の絞り込みにだけ使い、「初出」としては表示しない
@@ -596,7 +598,7 @@ function musicDetail(work) {
       ...(vids.length ? [
         '        <p class="recording__label">YouTube</p>',
         '        <ul class="appearances">',
-        ...vids.map((v) => `          <li>${esc(v.title)} <span class="appearances__meta">${v.kind === 'official-music-video' ? 'Official MV' : '音源 / Audio'} ・ YouTube公開日 <time datetime="${v.published}">${dots(v.published)}</time></span>${v === mv ? '' : ` <a class="appearances__listen" href="https://youtu.be/${v.id}" ${ext}>${VIDEO_ACTION[v.kind].short}<span class="visually-hidden">（${esc(v.title)}）</span></a>`}</li>`),
+        ...vids.map((v) => `          <li>${esc(v.title)} <span class="appearances__meta">${VIDEO_LABEL[v.kind] ? `${VIDEO_LABEL[v.kind]} ・ ` : ''}YouTube公開日 <time datetime="${v.published}">${dots(v.published)}</time></span>${v === mv ? '' : ` <a class="appearances__listen" href="https://youtu.be/${v.id}" ${ext}>${VIDEO_ACTION[v.kind].short}<span class="visually-hidden">（${esc(v.title)}）</span></a>`}</li>`),
         '        </ul>',
       ] : []),
       '      </li>',
