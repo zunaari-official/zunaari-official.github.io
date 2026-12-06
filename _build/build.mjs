@@ -281,9 +281,12 @@ const artistSlugs = (displayArtist) => displayArtist.split(', ').map((name) => [
 // ---------------------------------------------------------------------------
 // 3. Home の生成範囲（現行の表示と同じ HTML を出す）
 // ---------------------------------------------------------------------------
+// 最新動画のカード：楽曲ページがあれば「楽曲ページ」を先に置き、YouTube へのリンクは常に置く（過去のMVカードと同じ順）
 function homeLatest(v) {
   const img = v.image;
   const srcset = img.widths.map((w) => `${img.base}-${w}.webp ${w}w`).join(', ');
+  const work = works.get(recordings.get(v.recording).work);
+  const page = musicPages.has(work.slug) ? `music/${work.slug}/` : null;
   return [
     `    <article class="feature-card reveal" id="latest-${v.slug}">`,
     `      <img class="card-media feature-card__media" src="${img.base}-${img.src}.webp"`,
@@ -295,7 +298,12 @@ function homeLatest(v) {
     `        <p class="feature-card__subtitle">${esc(v.subtitle)}</p>`,
     `        <p>${esc(v.description.ja)}</p>`,
     `        <p class="en">${esc(v.description.en)}</p>`,
-    `        <a href="https://youtu.be/${v.id}" class="button" ${ext}>YouTubeで見る / Watch on YouTube</a>`,
+    ...(page ? [
+      `        <p class="feature-card__links">`,
+      `          <a href="${page}" class="button">楽曲ページ / Music</a>`,
+      `          <a href="https://youtu.be/${v.id}" class="button" ${ext}>YouTubeで見る / Watch on YouTube</a>`,
+      `        </p>`,
+    ] : [`        <a href="https://youtu.be/${v.id}" class="button" ${ext}>YouTubeで見る / Watch on YouTube</a>`]),
     `      </div>`,
     `    </article>`,
   ];

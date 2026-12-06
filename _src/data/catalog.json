@@ -128,6 +128,10 @@
     {
       "slug": "across-a-thousand-shores",
       "title": "Across a Thousand Shores"
+    },
+    {
+      "slug": "break-the-system",
+      "title": "Break the System"
     }
   ],
   "recordings": [
@@ -345,6 +349,15 @@
       "work": "across-a-thousand-shores",
       "versionLabel": null,
       "displayArtist": "AIRI",
+      "durationMs": null,
+      "lyricsType": null,
+      "credits": []
+    },
+    {
+      "slug": "break-the-system",
+      "work": "break-the-system",
+      "versionLabel": null,
+      "displayArtist": "SORA",
       "durationMs": null,
       "lyricsType": null,
       "credits": []
@@ -636,6 +649,31 @@
   ],
   "videos": [
     {
+      "id": "uiJR_CL5mC0",
+      "slug": "sora-break-the-system",
+      "recording": "break-the-system",
+      "kind": "official-music-video",
+      "published": "2026-12-06",
+      "title": "SORA – Break the System",
+      "subtitle": "Drum & Bass ・ Official Music Video",
+      "image": {
+        "base": "images/works/break-the-system",
+        "widths": [
+          640,
+          960,
+          1280
+        ],
+        "src": 960,
+        "width": 960,
+        "height": 540,
+        "alt": "SORA – Break the System サムネイル"
+      },
+      "description": {
+        "ja": "夜のロンドン、地下通路を駆け抜けて光の出口へ。zunaari music初の本格的なDrum & Bassにして、SORAの新しい音楽スタイルの第1弾。ドラムンベース／ジャングルの新シリーズ「zunaari BASS」が、ここから始まります。",
+        "en": "Through London's underpasses at night, toward the light — zunaari music's first full drum & bass track and the start of a new sound for SORA. It also launches zunaari BASS, our new drum & bass and jungle series."
+      }
+    },
+    {
       "id": "2PR0Nn-exRs",
       "slug": "airi-across-a-thousand-shores",
       "recording": "across-a-thousand-shores",
@@ -728,7 +766,7 @@
     }
   ],
   "home": {
-    "latestVideo": "2PR0Nn-exRs",
+    "latestVideo": "uiJR_CL5mC0",
     "releases": [
       "between-signal-and-light",
       "first-light",

@@ -608,6 +608,18 @@ section > p.en {
   margin-top: 0.75rem;
 }
 
+/* 最新動画のカード：楽曲ページと YouTube の2つのボタンを横に並べる（狭い画面では折り返す） */
+.feature-card__body .feature-card__links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  margin-top: 0.75rem;
+}
+
+.feature-card__links .button {
+  margin-top: 0;
+}
+
 /* ---------- キャラクターの肩書き ---------- */
 .character-card p.character-role {
   color: var(--color-gold);
