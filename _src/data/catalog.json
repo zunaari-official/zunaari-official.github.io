@@ -39,79 +39,98 @@
   "works": [
     {
       "slug": "hold-on-tight",
-      "title": "Hold on Tight"
+      "title": "Hold on Tight",
+      "genres": ["Trance"]
     },
     {
       "slug": "into-the-dawn",
-      "title": "Into the Dawn"
+      "title": "Into the Dawn",
+      "genres": ["Trance"]
     },
     {
       "slug": "keep-rising",
-      "title": "Keep Rising"
+      "title": "Keep Rising",
+      "genres": ["Trance"]
     },
     {
       "slug": "chase-the-dawn",
-      "title": "Chase the Dawn"
+      "title": "Chase the Dawn",
+      "genres": ["Trance"]
     },
     {
       "slug": "above-the-dawn",
-      "title": "Above the Dawn"
+      "title": "Above the Dawn",
+      "genres": ["Trance"]
     },
     {
       "slug": "tears-of-light",
-      "title": "Tears of Light"
+      "title": "Tears of Light",
+      "genres": ["Trance"]
     },
     {
       "slug": "nova-rush-extended-festival-mix",
-      "title": "Nova Rush – Extended Festival Mix"
+      "title": "Nova Rush – Extended Festival Mix",
+      "genres": ["Trance"]
     },
     {
       "slug": "nightfall-ignition",
-      "title": "Nightfall Ignition"
+      "title": "Nightfall Ignition",
+      "genres": ["Trance"]
     },
     {
       "slug": "midnight-ignition",
-      "title": "Midnight Ignition"
+      "title": "Midnight Ignition",
+      "genres": ["Trance"]
     },
     {
       "slug": "after-midnight-ignition",
-      "title": "After Midnight Ignition"
+      "title": "After Midnight Ignition",
+      "genres": ["Trance"]
     },
     {
       "slug": "final-ignition",
-      "title": "Final Ignition"
+      "title": "Final Ignition",
+      "genres": ["Trance"]
     },
     {
       "slug": "wings-of-dawn",
-      "title": "Wings of Dawn"
+      "title": "Wings of Dawn",
+      "genres": ["Trance"]
     },
     {
       "slug": "eternal-horizon-night-drive-outro",
-      "title": "Eternal Horizon – Night Drive Outro"
+      "title": "Eternal Horizon – Night Drive Outro",
+      "genres": ["Trance"]
     },
     {
       "slug": "before-dawn",
-      "title": "Before Dawn"
+      "title": "Before Dawn",
+      "genres": ["Trance"]
     },
     {
       "slug": "echoes-of-first-light",
-      "title": "Echoes of First Light"
+      "title": "Echoes of First Light",
+      "genres": ["Trance"]
     },
     {
       "slug": "beyond-the-first-light",
-      "title": "Beyond the First Light"
+      "title": "Beyond the First Light",
+      "genres": ["Trance"]
     },
     {
       "slug": "ascension-at-dawn",
-      "title": "Ascension at Dawn"
+      "title": "Ascension at Dawn",
+      "genres": ["Trance"]
     },
     {
       "slug": "after-first-light",
-      "title": "After First Light"
+      "title": "After First Light",
+      "genres": ["Trance"]
     },
     {
       "slug": "between-signal-and-light",
-      "title": "Between Signal and Light"
+      "title": "Between Signal and Light",
+      "genres": ["Trance"]
     },
     {
       "slug": "neon-run",
