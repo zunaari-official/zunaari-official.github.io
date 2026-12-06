@@ -115,38 +115,46 @@
     },
     {
       "slug": "neon-run",
-      "title": "Neon Run"
+      "title": "Neon Run",
+      "genres": ["Trance"]
     },
     {
       "slug": "home",
       "title": "Home",
+      "genres": ["Trance"],
       "series": ["Journey Series"]
     },
     {
       "slug": "ignition",
-      "title": "IGNITION"
+      "title": "IGNITION",
+      "genres": ["Trance"]
     },
     {
       "slug": "across-a-thousand-shores",
-      "title": "Across a Thousand Shores"
+      "title": "Across a Thousand Shores",
+      "genres": ["Trance"]
     },
     {
       "slug": "break-the-system",
-      "title": "Break the System"
+      "title": "Break the System",
+      "genres": ["Drum & Bass"]
     },
     {
       "slug": "crimson-horizon",
       "title": "Crimson Horizon",
+      "genres": ["Trance"],
       "series": ["Journey Series"]
     },
     {
       "slug": "lionheart-rising",
       "title": "Lionheart Rising",
+      "genres": ["Trance"],
       "series": ["Journey Series"]
     },
     {
       "slug": "the-light-we-carry",
       "title": "The Light We Carry",
+      "genres": ["Trance"],
       "series": ["Journey Series"]
     }
   ],
