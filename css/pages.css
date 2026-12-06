@@ -601,6 +601,72 @@ section > p.library-empty {
   margin-top: 1.25rem;
 }
 
+.lyrics {
+  margin-top: 1.5rem;
+  border: 1px solid var(--border-subtle);
+  border-radius: 8px;
+}
+
+.lyrics summary {
+  min-height: 44px;
+  padding: 0.65rem 1rem;
+  cursor: pointer;
+  color: var(--color-gold);
+}
+
+.lyrics:not([open]) .lyrics__hide,
+.lyrics[open] .lyrics__show {
+  display: none;
+}
+
+.lyrics__languages {
+  min-width: 0;
+  margin: 0;
+  padding: 0 1rem 1.25rem;
+  border: 0;
+}
+
+.lyrics__languages label {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  margin-right: 0.5rem;
+  margin-bottom: 0.5rem;
+  padding: 0.25rem 0.7rem;
+  border: 1px solid var(--border-subtle);
+  border-radius: 6px;
+  font-size: 0.9rem;
+  cursor: pointer;
+}
+
+.lyrics__languages input:checked + label {
+  color: var(--color-gold);
+  border-color: currentColor;
+}
+
+.lyrics summary:focus-visible,
+.lyrics__languages input:focus-visible + label {
+  outline: 2px solid var(--color-gold);
+  outline-offset: 2px;
+}
+
+.lyrics__text {
+  display: none;
+  margin-top: 0.5rem;
+  color: var(--text-secondary);
+  line-height: 1.75;
+  overflow-wrap: anywhere;
+}
+
+#lyrics-en:checked ~ #lyrics-text-en,
+#lyrics-ja:checked ~ #lyrics-text-ja {
+  display: block;
+}
+
+.lyrics__text p + p {
+  margin-top: 1em;
+}
+
 /* ---------- スマートフォン ---------- */
 @media (max-width: 768px) {
   .subpage main {

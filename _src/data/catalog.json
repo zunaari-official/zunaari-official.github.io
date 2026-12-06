@@ -156,7 +156,11 @@
     {
       "slug": "break-the-system",
       "title": "Break the System",
-      "genres": ["Drum & Bass"]
+      "genres": ["Drum & Bass"],
+      "lyrics": {
+        "en": "A signal in the dark\nA fire in the wire\n\nUnderneath the neon sky\nI see the shadows passing by\nThe city never sleeps tonight\nA thousand signals come alive\n\nThe pressure rises\nThe circuits glow\nAnother heartbeat\nReady to go\n\nBreak the system\nBreak the line\nFeel the rhythm\nRedefine\nThrough the static\nThrough the night\nBreak the system\nInto light\n\nThe world is spinning out of time\nI hear the echoes in my mind\nNo more silence, no more fear\nThe sound of change is drawing near\n\nA distant voice\nA rising flame\nThe world will never\nBe the same\n\nBreak the system\nBreak the line\nFeel the rhythm\nRedefine\nThrough the static\nThrough the night\nBreak the system\nInto light",
+        "ja": "闇の中にひとつの信号\n電線を走る炎\n\nネオンに染まる空の下\n影が通り過ぎていく\n今夜も街は眠らない\n千の信号が目を覚ます\n\n圧力が高まる\n回路が光る\nもうひとつの鼓動\n走り出す準備はできた\n\nシステムを壊せ\n境界を突き破れ\nリズムを感じろ\n塗り替えろ\nノイズを抜けて\n夜を駆け抜け\nシステムを壊せ\n光の中へ\n\n世界はリズムを外して回る\n頭の中にこだまが響く\nもう黙らない　もう恐れない\n変化の音が近づいてくる\n\n遠くから聞こえる声\n燃え上がる炎\n世界はもう\n元には戻らない\n\nシステムを壊せ\n境界を突き破れ\nリズムを感じろ\n塗り替えろ\nノイズを抜けて\n夜を駆け抜け\nシステムを壊せ\n光の中へ"
+      }
     },
     {
       "slug": "crimson-horizon",

@@ -53,7 +53,8 @@ const ALLOWED = {
   top: ['schemaVersion', 'site', 'artists', 'works', 'recordings', 'releases', 'videos', 'home'],
   site: ['name', 'baseUrl', 'defaultOgImage'],
   artist: ['slug', 'name', 'kind', 'canVocal'],
-  work: ['slug', 'title', 'genres', 'series'],
+  work: ['slug', 'title', 'genres', 'series', 'lyrics'],
+  lyrics: ['en', 'ja'],
   recording: ['slug', 'work', 'title', 'versionLabel', 'displayArtist', 'durationMs', 'lyricsType', 'credits', 'isrc'],
   credit: ['artist', 'participation', 'role'],
   release: ['slug', 'title', 'type', 'releaseDate', 'displayArtist', 'cover', 'links', 'tracks'],
@@ -135,6 +136,15 @@ for (const a of artists.values()) {
 for (const w of works.values()) {
   if (!w.title) err(`work ${w.slug}: title がない`);
   for (const k of ['genres', 'series']) if (w[k] !== undefined && !Array.isArray(w[k])) err(`work ${w.slug}: ${k} は配列`);
+  if (w.lyrics !== undefined) {
+    const where = `work ${w.slug}.lyrics`;
+    keysOnly(w.lyrics, ALLOWED.lyrics, where);
+    for (const lang of ALLOWED.lyrics) {
+      const body = w.lyrics?.[lang];
+      if (typeof body !== 'string' || !body.trim()) err(`${where}.${lang}: 歌詞本文が必要`);
+      else if (/^[^\S\r\n]*\[[^\]\r\n]+\]/m.test(body)) err(`${where}.${lang}: 歌詞の構成タグを除いてください`);
+    }
+  }
 }
 const isrcSeen = new Map();
 for (const r of recordings.values()) {
@@ -561,6 +571,29 @@ function mvSection(v) {
   ];
 }
 
+function lyricsSection(lyrics) {
+  const languages = [['en', '英語（原詞）'], ['ja', '日本語（訳詞）']];
+  return [
+    '    <details class="lyrics">',
+    '      <summary><span class="lyrics__show">歌詞を表示 / <span lang="en">Show lyrics</span></span><span class="lyrics__hide">歌詞を閉じる / <span lang="en">Hide lyrics</span></span></summary>',
+    '      <fieldset class="lyrics__languages">',
+    '        <legend class="visually-hidden">歌詞の言語 / Lyrics language</legend>',
+    ...languages.flatMap(([lang, label]) => [
+      `        <input class="visually-hidden" type="radio" name="lyrics-language" id="lyrics-${lang}" aria-controls="lyrics-text-${lang}"${lang === 'en' ? ' checked' : ''}>`,
+      `        <label for="lyrics-${lang}">${label}</label>`,
+    ]),
+    ...languages.flatMap(([lang]) => [
+      `        <div class="lyrics__text" id="lyrics-text-${lang}" lang="${lang}">`,
+      ...lyrics[lang].trim().split(/\r?\n(?:[^\S\r\n]*\r?\n)+/).map((verse) =>
+        `          <p>${verse.split(/\r?\n/).map(esc).join('<br>')}</p>`),
+      '        </div>',
+    ]),
+    '      </fieldset>',
+    '    </details>',
+    '',
+  ];
+}
+
 function musicDetail(work) {
   const recs = recordingsOf(work.slug);
   const mv = recs.flatMap((r) => videosOf(r.slug)).filter((v) => v.kind === 'official-music-video' && v.image).at(-1) || null;
@@ -621,6 +654,7 @@ function musicDetail(work) {
     '    </div>',
     '',
     ...(mv ? mvSection(mv) : []),
+    ...(mv && work.lyrics ? lyricsSection(work.lyrics) : []),
     '    <section class="detail__section" aria-labelledby="recordings-heading">',
     '      <h2 id="recordings-heading">音源と収録 / Recordings</h2>',
     '      <ul class="recording-list">',
