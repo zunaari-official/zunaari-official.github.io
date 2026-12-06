@@ -684,12 +684,25 @@ function releaseDetail(rel) {
   }));
 }
 
+// ジャンル・シリーズの絞り込みの値（URL の ?genre=… ?series=… にも使う）。例：Drum & Bass → drum-and-bass、Journey Series → journey-series
+function facetToken(label) {
+  return label.toLowerCase().replace(/&/g, ' and ').replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '');
+}
+
 function musicIndex() {
   // 1楽曲1行。配信日・YouTube公開日のうち最も早い日付の新しい順（日付は並べ替えにだけ使う）、同日は slug 順
   const items = [...musicPages].map((s) => works.get(s)).map((w) => ({ w, dates: datesOf(w.slug) }))
     .sort((a, b) => b.dates[0].localeCompare(a.dates[0]) || a.w.slug.localeCompare(b.w.slug));
   // 絞り込みは確認済みの分類だけ。データに値がない分類（ジャンル・シリーズ・歌唱言語など）は表示しない
   const facetValues = { artist: new Set(), format: new Set(), year: new Set(), genre: new Set(), series: new Set(), lang: new Set() };
+  // ジャンル・シリーズは「Drum & Bass」「Journey Series」のように空白を含むため、絞り込みの値は空白のない短い名前（token）にし、表示は元の名前のまま
+  const facetLabel = { genre: new Map(), series: new Map() };
+  const facetTokens = (key, list) => (list || []).map((label) => {
+    const t = facetToken(label);
+    if (facetLabel[key].has(t) && facetLabel[key].get(t) !== label) err(`${key}: 「${facetLabel[key].get(t)}」と「${label}」が同じ絞り込みの値 ${t} になる`);
+    facetLabel[key].set(t, label);
+    return t;
+  });
   const LANG_LABEL = { ja: '日本語 / Japanese', en: '英語 / English', mixed: '日英 / Japanese & English', instrumental: 'インスト / Instrumental' };
   const FORMAT_LABEL = { streaming: '配信 / Streaming', youtube: 'YouTube' };
   const rows = items.map(({ w, dates }) => {
@@ -703,15 +716,16 @@ function musicIndex() {
     artistList.forEach((a) => facetValues.artist.add(a));
     formats.forEach((f) => facetValues.format.add(f));
     years.forEach((y) => facetValues.year.add(y));
-    (w.genres || []).forEach((g) => facetValues.genre.add(g));
-    (w.series || []).forEach((g) => facetValues.series.add(g));
+    const genreTokens = facetTokens('genre', w.genres), seriesTokens = facetTokens('series', w.series);
+    genreTokens.forEach((g) => facetValues.genre.add(g));
+    seriesTokens.forEach((g) => facetValues.series.add(g));
     langs.forEach((l) => facetValues.lang.add(l));
     const artistsShown = [...new Set(recs.map((r) => r.displayArtist))].join(' / ');
     const rels = [...new Set(apps.map((a) => a.release.title))];
     const search = [w.title, ...recs.map((r) => recTitle(r)), ...recs.map((r) => r.versionLabel).filter(Boolean), artistsShown, ...rels, ...vids.map((v) => v.title)].join(' ').toLowerCase();
     const where = [...(rels.length ? [rels.map(esc).join(' / ')] : []), ...(vids.length ? [vids.some((v) => v.kind === 'official-music-video') ? 'YouTube（MV）' : 'YouTube'] : [])];
     return [
-      `      <li class="library-item" data-search="${esc(search)}" data-artist="${artistList.join(' ')}" data-format="${formats.join(' ')}" data-year="${years.join(' ')}" data-genre="${(w.genres || []).join(' ')}" data-series="${(w.series || []).join(' ')}" data-lang="${langs.join(' ')}">`,
+      `      <li class="library-item" data-search="${esc(search)}" data-artist="${artistList.join(' ')}" data-format="${formats.join(' ')}" data-year="${years.join(' ')}" data-genre="${genreTokens.join(' ')}" data-series="${seriesTokens.join(' ')}" data-lang="${langs.join(' ')}">`,
       `        <a class="library-item__title" href="${musicUrl(w.slug)}">${esc(w.title)}</a>`,
       `        <span class="library-item__artist">${esc(artistsShown)}</span>`,
       `        <span class="library-item__meta">${where.join(' ・ ')}${recs.length > 1 ? ` ・ 音源 ${recs.length}` : ''}</span>`,
@@ -745,8 +759,8 @@ function musicIndex() {
     '      </div>',
     ...select('artist', '名義 / Artist', facetValues.artist, (v) => artists.get(v).name, (a, b) => artistOrder.indexOf(a) - artistOrder.indexOf(b)),
     ...select('format', '形態 / Format', facetValues.format, (v) => FORMAT_LABEL[v], (a, b) => Object.keys(FORMAT_LABEL).indexOf(a) - Object.keys(FORMAT_LABEL).indexOf(b)),
-    ...select('genre', 'ジャンル / Genre', facetValues.genre, (v) => v, byText),
-    ...select('series', 'シリーズ / Series', facetValues.series, (v) => v, byText),
+    ...select('genre', 'ジャンル / Genre', facetValues.genre, (v) => facetLabel.genre.get(v), (a, b) => byText(facetLabel.genre.get(a), facetLabel.genre.get(b))),
+    ...select('series', 'シリーズ / Series', facetValues.series, (v) => facetLabel.series.get(v), (a, b) => byText(facetLabel.series.get(a), facetLabel.series.get(b))),
     ...select('lang', '歌唱言語 / Language', facetValues.lang, (v) => LANG_LABEL[v], byText),
     ...select('year', '年 / Year', facetValues.year, (v) => v, (a, b) => b.localeCompare(a)),
     '      <div class="library-filter__status">',
@@ -843,6 +857,11 @@ const outputs = new Map();
   html = replaceRegion(html, 'home-latest', [...homeLatest(latest), ...homeMoreVideos(moreVideos(latest))]);
   html = replaceRegion(html, 'home-releases', homeReleases(homeReleaseSlugs));
   html = replaceRegion(html, 'site-nav', navItems({ home: true }));
+  // Home の手書き部分（Works の紹介など）から楽曲一覧の絞り込みへ移るリンクは、データにある値だけを指す
+  for (const m of html.matchAll(/href="music\/\?(genre|series)=([^"&]+)"/g)) {
+    const key = m[1] === 'genre' ? 'genres' : 'series';
+    if (![...works.values()].some((w) => musicPages.has(w.slug) && (w[key] || []).some((v) => facetToken(v) === m[2]))) err(`index.html：music/?${m[1]}=${m[2]} に当たる楽曲がない`);
+  }
   outputs.set('index.html', html);
 }
 for (const s of musicPages) outputs.set(`music/${s}/index.html`, musicDetail(works.get(s)));
@@ -855,6 +874,12 @@ const indexable = PREVIEW ? ['/'] : ['/', '/music/', ...[...musicPages].map((s) 
   '/releases/', ...[...releasePages].map((s) => releases.get(s)).sort((a, b) => b.releaseDate.localeCompare(a.releaseDate) || a.slug.localeCompare(b.slug)).map((r) => releaseUrl(r.slug))];
 outputs.set('sitemap.xml', sitemap(indexable));
 outputs.set('robots.txt', robots());
+// 生成の途中で見つかった問題（絞り込みの値の重なり、Home から絞り込みへのリンク先など）があれば書き込まない
+if (errors.length) {
+  console.error(`検査エラー ${errors.length} 件。ファイルは書き込んでいません。`);
+  for (const e of errors) console.error('  - ' + e);
+  process.exit(1);
+}
 
 // 範囲外になった古い生成ページがあれば知らせる（自動では削除しない）
 const stale = [];

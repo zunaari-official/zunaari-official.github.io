@@ -119,7 +119,8 @@
     },
     {
       "slug": "home",
-      "title": "Home"
+      "title": "Home",
+      "series": ["Journey Series"]
     },
     {
       "slug": "ignition",
