@@ -77,7 +77,7 @@ const ENUM = {
 };
 // 歌詞の切り替えは CSS（css/pages.css の nth-of-type）で行うため、版の数は CSS が対応する数まで
 const LYRICS_MAX = 4;
-const LYRICS_LANGS = ['en', 'ja'];
+const LYRICS_LANGS = ['en', 'ja', 'es-419'];
 // 従来形 {en, ja} も同じ形の一覧にそろえる
 function lyricsVersions(l) {
   if (l?.versions) return Array.isArray(l.versions) ? l.versions : [];
