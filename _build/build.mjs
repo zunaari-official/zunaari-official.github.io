@@ -605,9 +605,10 @@ function mvSection(v) {
   ];
 }
 
-// 行の言語：かな・漢字を含めば ja、含まずラテン文字を含めば en、どちらでもなければ版の言語のまま
+// 行の言語：かな・漢字を含めば ja。日本語の版でかな・漢字を含まずラテン文字を含む行は en（日英の原詞）。
+// それ以外は版の言語のまま（スペイン語など、英語以外のラテン文字の版を en にしない）
 const JA_CHARS = /[぀-ヿ㐀-䶿一-鿿豈-﫿ｦ-ﾟ]/;
-const lineLang = (line, base) => (JA_CHARS.test(line) ? 'ja' : /[A-Za-z]/.test(line) ? 'en' : base);
+const lineLang = (line, base) => (JA_CHARS.test(line) ? 'ja' : base === 'ja' && /[A-Za-z]/.test(line) ? 'en' : base);
 
 // 1連を <p> に。版の言語と違う言語の行には lang を付ける（連のすべての行が同じ別言語なら <p> に付ける）
 function lyricsVerse(verse, base) {
@@ -627,9 +628,10 @@ function lyricsSection(lyrics) {
     '      <summary><span class="lyrics__show">歌詞を表示 / <span lang="en">Show lyrics</span></span><span class="lyrics__hide">歌詞を閉じる / <span lang="en">Hide lyrics</span></span></summary>',
     '      <fieldset class="lyrics__languages">',
     '        <legend class="visually-hidden">歌詞の言語 / Lyrics language</legend>',
-    ...versions.flatMap(({ key, label }) => [
+    // 表示名がその版の言語で書かれている場合（「Español」など、かな・漢字を含まない）は表示名にも lang を付ける
+    ...versions.flatMap(({ key, label, lang }) => [
       `        <input class="visually-hidden" type="radio" name="lyrics-language" id="lyrics-${key}" aria-controls="lyrics-text-${key}"${key === initial ? ' checked' : ''}>`,
-      `        <label for="lyrics-${key}">${esc(label)}</label>`,
+      `        <label for="lyrics-${key}"${lang !== 'ja' && !JA_CHARS.test(label) ? ` lang="${lang}"` : ''}>${esc(label)}</label>`,
     ]),
     ...versions.flatMap(({ key, lang, text }) => [
       `        <div class="lyrics__text" id="lyrics-text-${key}" lang="${lang}">`,
