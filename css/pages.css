@@ -658,8 +658,11 @@ section > p.library-empty {
   overflow-wrap: anywhere;
 }
 
-#lyrics-en:checked ~ #lyrics-text-en,
-#lyrics-ja:checked ~ #lyrics-text-ja {
+/* n番目の選択肢で n番目の本文を表示（版は最大4つ。_build/build.mjs の LYRICS_MAX と合わせる） */
+.lyrics__languages input:nth-of-type(1):checked ~ .lyrics__text:nth-of-type(1),
+.lyrics__languages input:nth-of-type(2):checked ~ .lyrics__text:nth-of-type(2),
+.lyrics__languages input:nth-of-type(3):checked ~ .lyrics__text:nth-of-type(3),
+.lyrics__languages input:nth-of-type(4):checked ~ .lyrics__text:nth-of-type(4) {
   display: block;
 }
 

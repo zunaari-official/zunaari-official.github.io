@@ -54,7 +54,9 @@ const ALLOWED = {
   site: ['name', 'baseUrl', 'defaultOgImage'],
   artist: ['slug', 'name', 'kind', 'canVocal'],
   work: ['slug', 'title', 'genres', 'series', 'lyrics'],
-  lyrics: ['en', 'ja'],
+  // 歌詞：従来形 {en, ja}（英語＝原詞・日本語＝訳詞、英語で開く）か、表示名と初期表示を曲ごとに決める {versions, initial}
+  lyrics: ['en', 'ja', 'versions', 'initial'],
+  lyricsVersion: ['key', 'label', 'lang', 'text'],
   recording: ['slug', 'work', 'title', 'versionLabel', 'displayArtist', 'durationMs', 'lyricsType', 'credits', 'isrc'],
   credit: ['artist', 'participation', 'role'],
   release: ['slug', 'title', 'type', 'releaseDate', 'displayArtist', 'cover', 'links', 'tracks'],
@@ -73,6 +75,18 @@ const ENUM = {
   // video = 公式チャンネルの楽曲動画（MVとは表示しない。「YouTubeで見る」）、null = 未分類（ページには出さない）
   videoKind: ['official-music-video', 'audio', 'video', null],
 };
+// 歌詞の切り替えは CSS（css/pages.css の nth-of-type）で行うため、版の数は CSS が対応する数まで
+const LYRICS_MAX = 4;
+const LYRICS_LANGS = ['en', 'ja'];
+// 従来形 {en, ja} も同じ形の一覧にそろえる
+function lyricsVersions(l) {
+  if (l?.versions) return Array.isArray(l.versions) ? l.versions : [];
+  return [
+    { key: 'en', label: '英語（原詞）', lang: 'en', text: l?.en },
+    { key: 'ja', label: '日本語（訳詞）', lang: 'ja', text: l?.ja },
+  ];
+}
+const lyricsInitial = (l) => (l.versions ? l.initial : 'en');
 const SLUG = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
 const DATE = /^\d{4}-\d{2}-\d{2}$/;
 // 内部情報の混入を防ぐ検出。公開コードにはローカルパスの検出だけを書き、
@@ -139,10 +153,30 @@ for (const w of works.values()) {
   if (w.lyrics !== undefined) {
     const where = `work ${w.slug}.lyrics`;
     keysOnly(w.lyrics, ALLOWED.lyrics, where);
-    for (const lang of ALLOWED.lyrics) {
-      const body = w.lyrics?.[lang];
-      if (typeof body !== 'string' || !body.trim()) err(`${where}.${lang}: 歌詞本文が必要`);
-      else if (/^[^\S\r\n]*\[[^\]\r\n]+\]/m.test(body)) err(`${where}.${lang}: 歌詞の構成タグを除いてください`);
+    const isNew = w.lyrics && 'versions' in w.lyrics;
+    if (isNew && ('en' in w.lyrics || 'ja' in w.lyrics)) err(`${where}: versions と en/ja は同時に使えない`);
+    if (!isNew && w.lyrics && 'initial' in w.lyrics) err(`${where}: initial は versions と一緒に指定`);
+    if (isNew) {
+      const vs = w.lyrics.versions;
+      if (!Array.isArray(vs) || vs.length < 1 || vs.length > LYRICS_MAX) err(`${where}.versions: 1〜${LYRICS_MAX} 件の配列`);
+      else {
+        const keys = new Set();
+        vs.forEach((v, i) => {
+          const at = `${where}.versions[${i}]`;
+          keysOnly(v, ALLOWED.lyricsVersion, at);
+          if (typeof v?.key !== 'string' || !/^[a-z][a-z0-9-]*$/.test(v.key)) err(`${at}.key: 英小文字・数字・ハイフン`);
+          else if (keys.has(v.key)) err(`${at}.key: 「${v.key}」が重複`);
+          else keys.add(v.key);
+          if (typeof v?.label !== 'string' || !v.label.trim()) err(`${at}.label: 表示名が必要`);
+          if (!LYRICS_LANGS.includes(v?.lang)) err(`${at}.lang: ${LYRICS_LANGS.join(' / ')} のいずれか`);
+        });
+        if (!keys.has(w.lyrics.initial)) err(`${where}.initial: versions の key のいずれかを指定`);
+      }
+    }
+    for (const v of lyricsVersions(w.lyrics)) {
+      const body = v?.text;
+      if (typeof body !== 'string' || !body.trim()) err(`${where}.${v?.key}: 歌詞本文が必要`);
+      else if (/^[^\S\r\n]*\[[^\]\r\n]+\]/m.test(body)) err(`${where}.${v.key}: 歌詞の構成タグを除いてください`);
     }
   }
 }
@@ -571,21 +605,35 @@ function mvSection(v) {
   ];
 }
 
+// 行の言語：かな・漢字を含めば ja、含まずラテン文字を含めば en、どちらでもなければ版の言語のまま
+const JA_CHARS = /[぀-ヿ㐀-䶿一-鿿豈-﫿ｦ-ﾟ]/;
+const lineLang = (line, base) => (JA_CHARS.test(line) ? 'ja' : /[A-Za-z]/.test(line) ? 'en' : base);
+
+// 1連を <p> に。版の言語と違う言語の行には lang を付ける（連のすべての行が同じ別言語なら <p> に付ける）
+function lyricsVerse(verse, base) {
+  const lines = verse.split(/\r?\n/);
+  const langs = lines.map((l) => lineLang(l, base));
+  if (langs.every((x) => x === langs[0]) && langs[0] !== base) {
+    return `          <p lang="${langs[0]}">${lines.map(esc).join('<br>')}</p>`;
+  }
+  return `          <p>${lines.map((l, i) => (langs[i] === base ? esc(l) : `<span lang="${langs[i]}">${esc(l)}</span>`)).join('<br>')}</p>`;
+}
+
 function lyricsSection(lyrics) {
-  const languages = [['en', '英語（原詞）'], ['ja', '日本語（訳詞）']];
+  const versions = lyricsVersions(lyrics);
+  const initial = lyricsInitial(lyrics);
   return [
     '    <details class="lyrics">',
     '      <summary><span class="lyrics__show">歌詞を表示 / <span lang="en">Show lyrics</span></span><span class="lyrics__hide">歌詞を閉じる / <span lang="en">Hide lyrics</span></span></summary>',
     '      <fieldset class="lyrics__languages">',
     '        <legend class="visually-hidden">歌詞の言語 / Lyrics language</legend>',
-    ...languages.flatMap(([lang, label]) => [
-      `        <input class="visually-hidden" type="radio" name="lyrics-language" id="lyrics-${lang}" aria-controls="lyrics-text-${lang}"${lang === 'en' ? ' checked' : ''}>`,
-      `        <label for="lyrics-${lang}">${label}</label>`,
+    ...versions.flatMap(({ key, label }) => [
+      `        <input class="visually-hidden" type="radio" name="lyrics-language" id="lyrics-${key}" aria-controls="lyrics-text-${key}"${key === initial ? ' checked' : ''}>`,
+      `        <label for="lyrics-${key}">${esc(label)}</label>`,
     ]),
-    ...languages.flatMap(([lang]) => [
-      `        <div class="lyrics__text" id="lyrics-text-${lang}" lang="${lang}">`,
-      ...lyrics[lang].trim().split(/\r?\n(?:[^\S\r\n]*\r?\n)+/).map((verse) =>
-        `          <p>${verse.split(/\r?\n/).map(esc).join('<br>')}</p>`),
+    ...versions.flatMap(({ key, lang, text }) => [
+      `        <div class="lyrics__text" id="lyrics-text-${key}" lang="${lang}">`,
+      ...text.trim().split(/\r?\n(?:[^\S\r\n]*\r?\n)+/).map((verse) => lyricsVerse(verse, lang)),
       '        </div>',
     ]),
     '      </fieldset>',
@@ -654,7 +702,8 @@ function musicDetail(work) {
     '    </div>',
     '',
     ...(mv ? mvSection(mv) : []),
-    ...(mv && work.lyrics ? lyricsSection(work.lyrics) : []),
+    // 歌詞はMVの欄の下。埋め込みMVのない曲（Home など）は、MVボタンのある先頭の欄の下
+    ...(work.lyrics ? lyricsSection(work.lyrics) : []),
     '    <section class="detail__section" aria-labelledby="recordings-heading">',
     '      <h2 id="recordings-heading">音源と収録 / Recordings</h2>',
     '      <ul class="recording-list">',
