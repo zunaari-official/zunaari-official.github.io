@@ -63,7 +63,8 @@ const ALLOWED = {
   track: ['disc', 'no', 'recording', 'links'],
   video: ['id', 'slug', 'recording', 'kind', 'published', 'title', 'subtitle', 'image', 'description'],
   home: ['latestVideo', 'releases'],
-  config: ['preview', 'pages', 'ogImage'],
+  config: ['preview', 'pages', 'ogImage', 'related'],
+  related: ['music'],
 };
 const ENUM = {
   artistKind: ['project', 'character', 'collaborator', 'unit'],
@@ -262,6 +263,18 @@ const scope = (kind, all) => {
 };
 const musicPages = scope('music', [...works.keys()]);
 const releasePages = scope('releases', [...releases.keys()]);
+// 関連楽曲を出す楽曲ページ（試作中は build.config.related.music に挙げたページだけ）
+const relatedTargets = new Set();
+if (config.related !== undefined) {
+  keysOnly(config.related, ALLOWED.related, 'build.config.related');
+  const list = config.related?.music;
+  if (!Array.isArray(list)) err('build.config.related.music は配列');
+  else for (const s of list) {
+    if (!musicPages.has(s)) err(`build.config.related.music: ${s} は生成する楽曲ページにない`);
+    if (relatedTargets.has(s)) err(`build.config.related.music: ${s} が重複`);
+    relatedTargets.add(s);
+  }
+}
 
 if (errors.length) {
   console.error(`検査エラー ${errors.length} 件。ファイルは書き込んでいません。`);
@@ -644,6 +657,40 @@ function lyricsSection(lyrics) {
   ];
 }
 
+// 関連楽曲（歌詞の処理とは独立）。候補は生成する楽曲ページのうち公開日のあるもので、自分自身は除く。
+// 同じシリーズ → 同じ名義（共同名義は artistSlugs で1人ずつに分けて比べる）→ 同じジャンルの順に優先し、
+// 同じ順位は公開日（配信日・YouTube公開日のうち最も早い日。一覧と同じ）の新しい順、同日は slug 順。空の値は一致に使わない
+const RELATED_MAX = 3;
+const RELATED_KEYS = [
+  (w) => (w.series || []).map(facetToken),
+  (w) => recordingsOf(w.slug).flatMap((r) => artistSlugs(r.displayArtist)),
+  (w) => (w.genres || []).map(facetToken),
+];
+const relatedKeysOf = (w) => RELATED_KEYS.map((f) => new Set(f(w).filter(Boolean)));
+function relatedWorks(work) {
+  const mine = relatedKeysOf(work);
+  return [...musicPages].filter((s) => s !== work.slug && datesOf(s).length).map((s) => {
+    const theirs = relatedKeysOf(works.get(s));
+    return { s, rank: mine.findIndex((keys, i) => [...keys].some((k) => theirs[i].has(k))), date: datesOf(s)[0] };
+  }).filter((x) => x.rank >= 0)
+    .sort((a, b) => a.rank - b.rank || b.date.localeCompare(a.date) || a.s.localeCompare(b.s))
+    .slice(0, RELATED_MAX).map((x) => works.get(x.s));
+}
+// 候補がなければ欄ごと出さない
+function relatedSection(work) {
+  const list = relatedTargets.has(work.slug) ? relatedWorks(work) : [];
+  if (!list.length) return [];
+  return [
+    '    <section class="detail__section" aria-labelledby="related-heading">',
+    '      <h2 id="related-heading">関連楽曲 / Related tracks</h2>',
+    '      <ul class="related-list">',
+    ...list.map((w) => `        <li class="related-item"><a class="related-item__title" href="${musicUrl(w.slug)}">${esc(w.title)}</a> <span class="related-item__artist">${esc([...new Set(recordingsOf(w.slug).map((r) => r.displayArtist))].join(' / '))}</span></li>`),
+    '      </ul>',
+    '    </section>',
+    '',
+  ];
+}
+
 function musicDetail(work) {
   const recs = recordingsOf(work.slug);
   const mv = recs.flatMap((r) => videosOf(r.slug)).filter((v) => v.kind === 'official-music-video' && v.image).at(-1) || null;
@@ -713,6 +760,7 @@ function musicDetail(work) {
     '      </ul>',
     '    </section>',
     '',
+    ...relatedSection(work),
     '    <p class="detail__back"><a href="/music/">← Music Library / 楽曲一覧</a></p>',
     '  </article>',
   ];

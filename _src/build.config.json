@@ -4,5 +4,8 @@
   "pages": {
     "music": "all",
     "releases": "all"
+  },
+  "related": {
+    "music": ["break-the-system", "home", "across-a-thousand-shores", "ignition"]
   }
 }

@@ -301,6 +301,43 @@ a:focus-visible {
   margin-left: 0.5rem;
 }
 
+/* 関連楽曲（曲名・名義の行。Music Library の一覧と同じ線と文字） */
+.related-list {
+  list-style: none;
+  border-top: 1px solid var(--border-subtle);
+}
+
+.related-item {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0 1rem;
+  padding: 0.35rem 0.25rem;
+  border-bottom: 1px solid var(--border-subtle);
+}
+
+/* 曲名はタップしやすいよう上下に余白（スマホで高さ44px以上） */
+.related-item__title {
+  display: inline-block;
+  min-width: 0;
+  padding: 0.6rem 0;
+  font-family: var(--font-heading);
+  font-size: 1.05rem;
+  color: var(--text-primary);
+  overflow-wrap: anywhere;
+}
+
+.related-item__title:hover,
+.related-item__title:focus-visible {
+  color: var(--color-gold);
+}
+
+.related-item__artist {
+  color: var(--text-secondary);
+  font-size: 0.88rem;
+  overflow-wrap: anywhere;
+}
+
 /* ---------- Music Library 一覧 ---------- */
 .library-filter {
   max-width: 960px;
