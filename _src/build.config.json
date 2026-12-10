@@ -6,6 +6,9 @@
     "releases": "all"
   },
   "related": {
-    "music": ["break-the-system", "home", "across-a-thousand-shores", "ignition"]
+    "music": ["break-the-system", "home", "across-a-thousand-shores", "ignition"],
+    "manual": {
+      "ignition": ["after-first-light", "ascension-at-dawn", "neon-run"]
+    }
   }
 }

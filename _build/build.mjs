@@ -64,7 +64,7 @@ const ALLOWED = {
   video: ['id', 'slug', 'recording', 'kind', 'published', 'title', 'subtitle', 'image', 'description'],
   home: ['latestVideo', 'releases'],
   config: ['preview', 'pages', 'ogImage', 'related'],
-  related: ['music'],
+  related: ['music', 'manual'],
 };
 const ENUM = {
   artistKind: ['project', 'character', 'collaborator', 'unit'],
@@ -273,6 +273,25 @@ if (config.related !== undefined) {
     if (!musicPages.has(s)) err(`build.config.related.music: ${s} は生成する楽曲ページにない`);
     if (relatedTargets.has(s)) err(`build.config.related.music: ${s} が重複`);
     relatedTargets.add(s);
+  }
+}
+// 自動選定の代わりに推薦先と順番を決める曲（build.config.related.manual = { 曲の slug: [推薦先の slug, …] }）
+const relatedManual = new Map();
+if (config.related?.manual !== undefined) {
+  const m = config.related.manual;
+  if (!m || typeof m !== 'object' || Array.isArray(m)) err('build.config.related.manual は { 曲の slug: [推薦先の slug] } の形');
+  else for (const [s, list] of Object.entries(m)) {
+    const at = `build.config.related.manual.${s}`;
+    if (!relatedTargets.has(s)) err(`${at}: related.music に入っていない曲`);
+    if (!Array.isArray(list) || list.length < 1 || list.length > 3) { err(`${at}: 1〜3件の配列`); continue; }
+    const seen = new Set();
+    for (const t of list) {
+      if (!musicPages.has(t)) err(`${at}: ${t} は生成する楽曲ページにない`);
+      if (t === s) err(`${at}: 自分自身（${t}）は指定できない`);
+      if (seen.has(t)) err(`${at}: ${t} が重複`);
+      seen.add(t);
+    }
+    relatedManual.set(s, list);
   }
 }
 
@@ -676,9 +695,16 @@ function relatedWorks(work) {
     .sort((a, b) => a.rank - b.rank || b.date.localeCompare(a.date) || a.s.localeCompare(b.s))
     .slice(0, RELATED_MAX).map((x) => works.get(x.s));
 }
-// 候補がなければ欄ごと出さない
+// 手動指定の推薦先も、自動選定の候補と同じく公開日のある楽曲ページに限る（書き込み前の検査で止める）
+for (const [s, list] of relatedManual) for (const t of list) if (musicPages.has(t) && !datesOf(t).length) err(`build.config.related.manual.${s}: ${t} は公開日がない`);
+if (errors.length) {
+  console.error(`検査エラー ${errors.length} 件。ファイルは書き込んでいません。`);
+  for (const e of errors) console.error('  - ' + e);
+  process.exit(1);
+}
+// 手動指定のある曲はその順番、ほかは自動選定。候補がなければ欄ごと出さない
 function relatedSection(work) {
-  const list = relatedTargets.has(work.slug) ? relatedWorks(work) : [];
+  const list = !relatedTargets.has(work.slug) ? [] : relatedManual.has(work.slug) ? relatedManual.get(work.slug).map((s) => works.get(s)) : relatedWorks(work);
   if (!list.length) return [];
   return [
     '    <section class="detail__section" aria-labelledby="related-heading">',
