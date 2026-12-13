@@ -56,7 +56,7 @@ const ALLOWED = {
   work: ['slug', 'title', 'genres', 'series', 'lyrics'],
   // 歌詞：従来形 {en, ja}（英語＝原詞・日本語＝訳詞、英語で開く）か、表示名と初期表示を曲ごとに決める {versions, initial}
   lyrics: ['en', 'ja', 'versions', 'initial'],
-  lyricsVersion: ['key', 'label', 'lang', 'text'],
+  lyricsVersion: ['key', 'label', 'lang', 'text', 'lineLangs'],
   recording: ['slug', 'work', 'title', 'versionLabel', 'displayArtist', 'durationMs', 'lyricsType', 'credits', 'isrc'],
   credit: ['artist', 'participation', 'role'],
   release: ['slug', 'title', 'type', 'releaseDate', 'displayArtist', 'cover', 'links', 'tracks'],
@@ -78,7 +78,7 @@ const ENUM = {
 };
 // 歌詞の切り替えは CSS（css/pages.css の nth-of-type）で行うため、版の数は CSS が対応する数まで
 const LYRICS_MAX = 4;
-const LYRICS_LANGS = ['en', 'ja', 'es-419'];
+const LYRICS_LANGS = ['en', 'ja', 'es-419', 'id'];
 // 従来形 {en, ja} も同じ形の一覧にそろえる
 function lyricsVersions(l) {
   if (l?.versions) return Array.isArray(l.versions) ? l.versions : [];
@@ -170,6 +170,18 @@ for (const w of works.values()) {
           else keys.add(v.key);
           if (typeof v?.label !== 'string' || !v.label.trim()) err(`${at}.label: 表示名が必要`);
           if (!LYRICS_LANGS.includes(v?.lang)) err(`${at}.lang: ${LYRICS_LANGS.join(' / ')} のいずれか`);
+          // lineLangs：自動判定では決まらない行の言語を明示（{"行の全文": "言語"}。版の中の同じ行すべてに適用）
+          if (v?.lineLangs !== undefined) {
+            const ll = v.lineLangs;
+            const lines = new Set(String(v?.text ?? '').split(/\r?\n/));
+            if (!ll || typeof ll !== 'object' || Array.isArray(ll) || !Object.keys(ll).length) err(`${at}.lineLangs: {"行": "言語"} の形で1件以上`);
+            else for (const [line, lang] of Object.entries(ll)) {
+              if (!line.trim()) err(`${at}.lineLangs: 空行・空白だけの行は指定できない`);
+              else if (!lines.has(line)) err(`${at}.lineLangs: 「${line}」は本文の行と一致しない`);
+              if (!LYRICS_LANGS.includes(lang)) err(`${at}.lineLangs「${line}」: ${LYRICS_LANGS.join(' / ')} のいずれか`);
+              else if (lang === v.lang) err(`${at}.lineLangs「${line}」: 版の言語と同じ指定は不要`);
+            }
+          }
         });
         if (!keys.has(w.lyrics.initial)) err(`${where}.initial: versions の key のいずれかを指定`);
       }
@@ -643,9 +655,9 @@ const JA_CHARS = /[぀-ヿ㐀-䶿一-鿿豈-﫿ｦ-ﾟ]/;
 const lineLang = (line, base) => (JA_CHARS.test(line) ? 'ja' : base === 'ja' && /[A-Za-z]/.test(line) ? 'en' : base);
 
 // 1連を <p> に。版の言語と違う言語の行には lang を付ける（連のすべての行が同じ別言語なら <p> に付ける）
-function lyricsVerse(verse, base) {
+function lyricsVerse(verse, base, lineLangs = {}) {
   const lines = verse.split(/\r?\n/);
-  const langs = lines.map((l) => lineLang(l, base));
+  const langs = lines.map((l) => (Object.hasOwn(lineLangs, l) ? lineLangs[l] : lineLang(l, base)));
   if (langs.every((x) => x === langs[0]) && langs[0] !== base) {
     return `          <p lang="${langs[0]}">${lines.map(esc).join('<br>')}</p>`;
   }
@@ -665,9 +677,9 @@ function lyricsSection(lyrics) {
       `        <input class="visually-hidden" type="radio" name="lyrics-language" id="lyrics-${key}" aria-controls="lyrics-text-${key}"${key === initial ? ' checked' : ''}>`,
       `        <label for="lyrics-${key}"${lang !== 'ja' && !JA_CHARS.test(label) ? ` lang="${lang}"` : ''}>${esc(label)}</label>`,
     ]),
-    ...versions.flatMap(({ key, lang, text }) => [
+    ...versions.flatMap(({ key, lang, text, lineLangs }) => [
       `        <div class="lyrics__text" id="lyrics-text-${key}" lang="${lang}">`,
-      ...text.trim().split(/\r?\n(?:[^\S\r\n]*\r?\n)+/).map((verse) => lyricsVerse(verse, lang)),
+      ...text.trim().split(/\r?\n(?:[^\S\r\n]*\r?\n)+/).map((verse) => lyricsVerse(verse, lang, lineLangs)),
       '        </div>',
     ]),
     '      </fieldset>',
