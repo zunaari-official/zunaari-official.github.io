@@ -210,7 +210,14 @@
       "slug": "keep-the-light",
       "title": "Keep the Light",
       "genres": ["Trance"],
-      "series": ["Journey Series"]
+      "series": ["Journey Series"],
+      "lyrics": {
+        "initial": "original",
+        "versions": [
+          { "key": "original", "label": "原詞（日英）", "lang": "ja", "text": "消えそうな夜に\n名前を呼ぶ声\n答えはなくても\n灯りは消えない\n\nKeep the light\nKeep the light\n胸の奥に光がある\n\nEven if I fall\nEven if I cry\nそれでも私は進む\n\n遠い街の影\n迷いの交差点\nそれでも心は\nあなたを覚えてる\n\n壊れた昨日も\n震える未来も\n抱きしめながら\n歩いていく\n\nThrough the rain, through the fear,\na small voice says I’m here.\n\nKeep the light\nKeep the light\n夜の向こうに朝がある\n\nHold the hope\nDon’t let go\n小さな祈り抱いて\n\nそれでも私は\n歩いていく\n\n静かな涙の中で\nあなたの言葉が灯る\n「大丈夫、進んでいい」\nその声を胸に\n\nKeep the light\nKeep the light\n遠い空に手を伸ばす\n\nEven alone\nEven afraid\nそれでも光を守る\n\nStill… I walk on…" },
+          { "key": "en", "label": "English Translation", "lang": "en", "text": "In a night about to fade\nA voice calls out my name\nEven without answers\nThe light never fades\n\nKeep the light\nKeep the light\nThere is a light within my heart\n\nEven if I fall\nEven if I cry\nStill, I keep moving forward\n\nShadows of a distant city\nAt a crossroads, lost and unsure\nAnd yet my heart\nStill remembers you\n\nThe broken days behind me\nThe uncertain days ahead\nHolding them all close\nI keep walking on\n\nThrough the rain, through the fear,\na small voice says I’m here.\n\nKeep the light\nKeep the light\nBeyond the night, a morning waits\n\nHold the hope\nDon’t let go\nHolding a little prayer close\n\nStill, I\nKeep walking on\n\nThrough my silent tears\nYour words glow within me\n“It’s okay, you can move forward”\nI carry your voice in my heart\n\nKeep the light\nKeep the light\nI reach toward the distant sky\n\nEven alone\nEven afraid\nStill, I will keep the light alive\n\nStill… I walk on…" }
+        ]
+      }
     }
   ],
   "recordings": [
