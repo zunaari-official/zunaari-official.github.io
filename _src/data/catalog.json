@@ -205,6 +205,12 @@
       "title": "The Light We Carry",
       "genres": ["Trance"],
       "series": ["Journey Series"]
+    },
+    {
+      "slug": "keep-the-light",
+      "title": "Keep the Light",
+      "genres": ["Trance"],
+      "series": ["Journey Series"]
     }
   ],
   "recordings": [
@@ -456,6 +462,15 @@
     {
       "slug": "the-light-we-carry",
       "work": "the-light-we-carry",
+      "versionLabel": null,
+      "displayArtist": "AIRI",
+      "durationMs": null,
+      "lyricsType": null,
+      "credits": []
+    },
+    {
+      "slug": "keep-the-light",
+      "work": "keep-the-light",
       "versionLabel": null,
       "displayArtist": "AIRI",
       "durationMs": null,
@@ -749,6 +764,31 @@
   ],
   "videos": [
     {
+      "id": "mOMawILxz-U",
+      "slug": "airi-keep-the-light",
+      "recording": "keep-the-light",
+      "kind": "official-music-video",
+      "published": "2026-12-13",
+      "title": "AIRI – Keep the Light",
+      "subtitle": "Emotional Vocal Trance ・ Official Music Video",
+      "image": {
+        "base": "images/works/keep-the-light",
+        "widths": [
+          640,
+          960,
+          1280
+        ],
+        "src": 960,
+        "width": 960,
+        "height": 540,
+        "alt": "AIRI – Keep the Light サムネイル"
+      },
+      "description": {
+        "ja": "答えはなくても、灯りは消えない。ノルウェー・ロフォーテン諸島の極夜を舞台に、AIRIが小さなランタンを手に、静かな冬の風景を歩いていく。迷いや不安を抱えながらも、心の奥にある光を信じて、一歩ずつ前へ進むこと。「Keep the Light」は、透明感のある歌声と感情豊かなメロディで、消えることのない希望を描いたEmotional Vocal Trance作品です。Journey Seriesの一作として、終わらない夜の中にも灯りがあることを伝えます。",
+        "en": "Even without answers, the light never fades. Set against the polar night of Norway's Lofoten Islands, AIRI walks through a quiet winter landscape, carrying a small lantern. Even through uncertainty and fear, we can keep moving forward, one step at a time, guided by the light within. “Keep the Light” is an Emotional Vocal Trance track that captures enduring hope through crystalline vocals and deeply expressive melodies. Part of the Journey Series, it is a reminder that even in a night without dawn, a light still shines."
+      }
+    },
+    {
       "id": "uiJR_CL5mC0",
       "slug": "sora-break-the-system",
       "recording": "break-the-system",
@@ -890,7 +930,7 @@
     }
   ],
   "home": {
-    "latestVideo": "uiJR_CL5mC0",
+    "latestVideo": "mOMawILxz-U",
     "releases": [
       "between-signal-and-light",
       "first-light",

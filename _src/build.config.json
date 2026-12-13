@@ -6,9 +6,10 @@
     "releases": "all"
   },
   "related": {
-    "music": ["break-the-system", "home", "across-a-thousand-shores", "ignition"],
+    "music": ["break-the-system", "home", "across-a-thousand-shores", "ignition", "keep-the-light"],
     "manual": {
-      "ignition": ["after-first-light", "ascension-at-dawn", "neon-run"]
+      "ignition": ["after-first-light", "ascension-at-dawn", "neon-run"],
+      "keep-the-light": ["home", "the-light-we-carry", "across-a-thousand-shores"]
     }
   }
 }
