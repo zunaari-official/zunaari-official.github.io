@@ -6,10 +6,11 @@
     "releases": "all"
   },
   "related": {
-    "music": ["break-the-system", "home", "across-a-thousand-shores", "ignition", "keep-the-light"],
+    "music": ["break-the-system", "home", "across-a-thousand-shores", "ignition", "keep-the-light", "neon-run", "crimson-horizon", "the-light-we-carry"],
     "manual": {
       "ignition": ["after-first-light", "ascension-at-dawn", "neon-run"],
-      "keep-the-light": ["home", "the-light-we-carry", "across-a-thousand-shores"]
+      "keep-the-light": ["home", "the-light-we-carry", "across-a-thousand-shores"],
+      "crimson-horizon": ["lionheart-rising", "keep-the-light", "home"]
     }
   }
 }
