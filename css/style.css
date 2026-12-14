@@ -859,6 +859,141 @@ section > p.release-more {
   }
 }
 
+/* ---------- はじめての方へ（Latest の下。アーティストの代表曲と長尺ミックスへの入口） ---------- */
+.start-here {
+  max-width: var(--content-width);
+  margin: 0 auto;
+}
+
+.start-here__heading {
+  font-size: 1.05rem;
+  color: var(--text-secondary);
+  margin: 2.5rem 0 1.25rem;
+  text-align: center;
+}
+
+.start-here__list {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 1.5rem;
+}
+
+/* カード全体が1つのリンク（Tab 1回で1枚。画像は飾りなので読み上げない） */
+.start-card,
+.start-mix {
+  position: relative; /* 読み上げ用に隠した文字をカードの中に置く */
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  height: 100%;
+  background: var(--bg-elevated);
+  border: 1px solid var(--border-subtle);
+  border-radius: 12px;
+  padding: 1rem;
+  min-width: 0;
+  color: var(--text-primary);
+  transition: border-color 0.35s ease, box-shadow 0.35s ease;
+}
+
+.start-card:hover,
+.start-mix:hover {
+  border-color: rgba(205, 166, 106, 0.4);
+  box-shadow: 0 0 24px var(--glow-gold);
+}
+
+/* キーボードで上へ戻ったとき（Shift+Tab）、固定ヘッダーの下に隠れないよう、画面へ入れる位置に余白を取る（この欄のリンクだけ） */
+.start-card,
+.start-mix,
+.start-here__library .button {
+  scroll-margin-top: 6rem;
+  scroll-margin-bottom: 1.5rem;
+}
+
+.start-card:focus-visible,
+.start-mix:focus-visible {
+  outline: 2px solid var(--color-gold);
+  outline-offset: 3px;
+}
+
+.start-card__img {
+  flex: 0 0 96px;
+  width: 96px;
+  height: auto;
+  aspect-ratio: 3 / 4;
+  object-fit: cover;
+  object-position: 50% 15%;
+  border-radius: 8px;
+}
+
+.start-card__body,
+.start-mix__body {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.start-card__artist {
+  color: var(--color-gold);
+  font-size: 0.78rem;
+  letter-spacing: 0.12em;
+}
+
+.start-card__title {
+  font-family: var(--font-heading);
+  font-weight: 600;
+  font-size: 1.2rem;
+  line-height: 1.35;
+  margin-top: 0.15rem;
+  overflow-wrap: anywhere;
+}
+
+.start-card__meta {
+  color: var(--text-en);
+  font-size: 0.78rem;
+  margin-top: 0.2rem;
+  overflow-wrap: anywhere;
+}
+
+.start-card__dest {
+  color: var(--color-gold);
+  font-size: 0.85rem;
+  margin-top: 0.6rem;
+  text-decoration: underline;
+  text-decoration-color: rgba(205, 166, 106, 0.4);
+  text-underline-offset: 0.2em;
+}
+
+.start-card__dest::after {
+  content: "\00a0→";
+}
+
+.start-mix .start-card__dest::after {
+  content: "\00a0↗";
+}
+
+/* 長尺ミックス：画像は使わず、YouTube へ進むことを左の札で示す */
+.start-mix {
+  max-width: 720px;
+  margin: 0 auto;
+  gap: 1.25rem;
+}
+
+.start-mix__badge {
+  flex: 0 0 auto;
+  padding: 0.55rem 0.9rem;
+  border: 1px solid var(--color-gold);
+  border-radius: 999px;
+  color: var(--color-gold);
+  font-size: 0.75rem;
+  letter-spacing: 0.06em;
+  white-space: nowrap;
+}
+
+.start-here__library {
+  text-align: center;
+  margin-top: 1rem;
+}
+
 /* キャラクターカードから、その名義の楽曲一覧へ
    カードを縦の flex にしてボタンを下端にそろえる（説明文の長さが違っても3人のボタンの位置が並ぶ） */
 .character-card {
@@ -1123,5 +1258,128 @@ section > p.release-more {
     align-items: center;
     min-height: 44px;
     padding: 0;
+  }
+}
+
+/* はじめての方へ：タブレット以下は1列（左に小さな画像・右に文字） */
+@media (max-width: 900px) {
+  .start-here__list {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 1rem;
+  }
+
+  .start-here__heading {
+    margin-top: 2rem;
+  }
+}
+
+/* スマートフォン：小さな画像＋名義・曲名の2行カードを縦に並べ、余白を詰める。
+   ジャンルは省き、リンク先の文字は読み上げ用に残して、見た目は右端の矢印にする（カード全体が1つのリンク） */
+@media (max-width: 600px) {
+  #start-here {
+    padding-top: 3.5rem;
+    padding-bottom: 3.5rem;
+  }
+
+  #start-here > h2 {
+    margin-bottom: 1.5rem;
+  }
+
+  .start-here__heading {
+    font-size: 1rem;
+    margin: 1.5rem 0 0.75rem;
+  }
+
+  .start-here__list {
+    gap: 0.6rem;
+  }
+
+  .start-card,
+  .start-mix {
+    flex-direction: row;
+    align-items: center;
+    gap: 0.85rem;
+    padding: 0.6rem 0.9rem 0.6rem 0.6rem;
+    border-radius: 10px;
+  }
+
+  .start-card::after,
+  .start-mix::after {
+    content: "→";
+    flex: 0 0 auto;
+    margin-left: auto;
+    color: var(--color-gold);
+    font-size: 1.1rem;
+  }
+
+  .start-mix::after {
+    content: "↗";
+  }
+
+  .start-card__img {
+    flex-basis: 52px;
+    width: 52px;
+    aspect-ratio: 1 / 1;
+    object-position: 50% 12%;
+    border-radius: 6px;
+  }
+
+  .start-card__title {
+    font-size: 1.05rem;
+    margin-top: 0;
+  }
+
+  .start-card__genre {
+    display: none;
+  }
+
+  .start-card__dest {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    margin: -1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    /* 折り返しを許して、中の読み上げ用の文字（新しいタブの案内）が 320px の画面の外へ置かれないようにする */
+    white-space: normal;
+    border: 0;
+  }
+
+  /* 長尺：札を左に置き「YouTube」と「30:44」を2行で見せる */
+  .start-mix__badge {
+    display: flex;
+    flex: 0 0 60px;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    width: 60px;
+    height: 52px;
+    padding: 0;
+    border-radius: 6px;
+    font-size: 0.75rem;
+    letter-spacing: 0.02em;
+    line-height: 1.35;
+  }
+
+  .start-mix__sep {
+    display: none;
+  }
+
+  .start-mix .start-card__meta {
+    font-size: 0.75rem;
+    margin-top: 0.1rem;
+  }
+
+  .start-here__library {
+    margin-top: 0;
+  }
+
+  /* キャラクター紹介のボタン（スマホ）と同じく、欄の幅いっぱいにして 320px でも1行に収める */
+  .start-here__library .button {
+    display: block;
+    margin-top: 1.25rem;
+    padding: 0.8rem 0.75rem;
+    letter-spacing: 0.04em;
   }
 }
