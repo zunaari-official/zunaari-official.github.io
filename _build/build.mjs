@@ -61,7 +61,8 @@ const ALLOWED = {
   credit: ['artist', 'participation', 'role'],
   release: ['slug', 'title', 'type', 'releaseDate', 'displayArtist', 'cover', 'links', 'tracks'],
   track: ['disc', 'no', 'recording', 'links'],
-  video: ['id', 'slug', 'recording', 'kind', 'published', 'title', 'subtitle', 'image', 'description'],
+  // homeDescription：Home の Latest だけに出す短い紹介文 {ja, en}（任意）。楽曲ページの MV 欄は常に description の全文
+  video: ['id', 'slug', 'recording', 'kind', 'published', 'title', 'subtitle', 'image', 'description', 'homeDescription'],
   home: ['latestVideo', 'releases'],
   config: ['preview', 'pages', 'ogImage', 'related'],
   related: ['music', 'manual'],
@@ -250,6 +251,11 @@ for (const v of videos.values()) {
   if (!recordings.has(v.recording)) err(`video ${v.slug}: 音源 ${v.recording} が存在しない`);
   if (!ENUM.videoKind.includes(v.kind ?? null)) err(`video ${v.slug}: kind が不正`);
   validDate(v.published, `video ${v.slug}`);
+  if (v.homeDescription !== undefined) {
+    keysOnly(v.homeDescription, ['ja', 'en'], `video ${v.slug}.homeDescription`);
+    for (const k of ['ja', 'en']) if (typeof v.homeDescription?.[k] !== 'string' || !v.homeDescription[k].trim()) err(`video ${v.slug}.homeDescription.${k}: 文が必要`);
+    if (!v.description) err(`video ${v.slug}: homeDescription は description（楽曲ページの全文）と一緒に指定`);
+  }
   if (v.image) for (const w of v.image.widths) if (!fileExists(`${v.image.base}-${w}.webp`)) err(`video ${v.slug}: 画像がない（${v.image.base}-${w}.webp）`);
 }
 keysOnly(catalog.home, ALLOWED.home, 'home');
@@ -386,8 +392,8 @@ function homeLatest(v) {
     `      <div class="feature-card__body">`,
     `        <h3>${esc(v.title)}</h3>`,
     `        <p class="feature-card__subtitle">${esc(v.subtitle)}</p>`,
-    `        <p>${esc(v.description.ja)}</p>`,
-    `        <p class="en">${esc(v.description.en)}</p>`,
+    `        <p>${esc((v.homeDescription || v.description).ja)}</p>`,
+    `        <p class="en">${esc((v.homeDescription || v.description).en)}</p>`,
     ...(page ? [
       `        <p class="feature-card__links">`,
       `          <a href="${page}" class="button">楽曲ページ / Music</a>`,
