@@ -226,6 +226,11 @@
           { "key": "en", "label": "English Translation", "lang": "en", "text": "In a night about to fade\nA voice calls out my name\nEven without answers\nThe light never fades\n\nKeep the light\nKeep the light\nThere is a light within my heart\n\nEven if I fall\nEven if I cry\nStill, I keep moving forward\n\nShadows of a distant city\nAt a crossroads, lost and unsure\nAnd yet my heart\nStill remembers you\n\nThe broken days behind me\nThe uncertain days ahead\nHolding them all close\nI keep walking on\n\nThrough the rain, through the fear,\na small voice says I’m here.\n\nKeep the light\nKeep the light\nBeyond the night, a morning waits\n\nHold the hope\nDon’t let go\nHolding a little prayer close\n\nStill, I\nKeep walking on\n\nThrough my silent tears\nYour words glow within me\n“It’s okay, you can move forward”\nI carry your voice in my heart\n\nKeep the light\nKeep the light\nI reach toward the distant sky\n\nEven alone\nEven afraid\nStill, I will keep the light alive\n\nStill… I walk on…" }
         ]
       }
+    },
+    {
+      "slug": "northern-lights",
+      "title": "Northern Lights",
+      "genres": ["Trance"]
     }
   ],
   "recordings": [
@@ -488,6 +493,15 @@
       "work": "keep-the-light",
       "versionLabel": null,
       "displayArtist": "AIRI",
+      "durationMs": null,
+      "lyricsType": null,
+      "credits": []
+    },
+    {
+      "slug": "northern-lights",
+      "work": "northern-lights",
+      "versionLabel": null,
+      "displayArtist": "DJ Nova",
       "durationMs": null,
       "lyricsType": null,
       "credits": []
@@ -779,6 +793,31 @@
   ],
   "videos": [
     {
+      "id": "Mp56aD1buQQ",
+      "slug": "dj-nova-northern-lights",
+      "recording": "northern-lights",
+      "kind": "official-music-video",
+      "published": "2026-12-20",
+      "title": "DJ Nova – Northern Lights",
+      "subtitle": "Uplifting Trance ・ Official Music Video",
+      "image": {
+        "base": "images/works/northern-lights",
+        "widths": [
+          640,
+          960,
+          1280
+        ],
+        "src": 960,
+        "width": 960,
+        "height": 540,
+        "alt": "DJ Nova – Northern Lights サムネイル"
+      },
+      "description": {
+        "ja": "「Northern Lights」は、静かで幻想的な導入から、力強いビートとともに高揚していく、DJ Novaのシネマティックなインストゥルメンタル・トランスです。アメリカ・アラスカ州の冬景色をモチーフにしたMVでは、Novaがフェアバンクスを出発し、雪に覆われたダルトンハイウェイを北上してブルックス山脈へ向かいます。稜線の淡い緑がオーロラのカーテンへと広がるなか、Novaは車を停め、雪原のそばでレコードを回し始めます。曲が頂点を迎えると、緑、紫、ピンクの光が頭上に扇状に広がります。光がやわらぐと、Novaは再び夜の一本道を北へ進みます。Winter Trilogyの第2作です。",
+        "en": "“Northern Lights” is a cinematic instrumental trance track by DJ Nova, building from a quiet, atmospheric opening to a soaring climax over a driving beat. Inspired by the winter landscapes of Alaska, USA, the music video follows Nova north from Fairbanks along the snow-covered Dalton Highway into the Brooks Range. As a faint green glow above the mountains spreads into an auroral curtain, she pulls over and plays a DJ set in the snow. At the track’s peak, green, violet, and pink rays fan out overhead. When the light softens, Nova returns to the road and continues north. It is the second installment in the Winter Trilogy."
+      }
+    },
+    {
       "id": "mOMawILxz-U",
       "slug": "airi-keep-the-light",
       "recording": "keep-the-light",
@@ -945,7 +984,7 @@
     }
   ],
   "home": {
-    "latestVideo": "mOMawILxz-U",
+    "latestVideo": "Mp56aD1buQQ",
     "releases": [
       "between-signal-and-light",
       "first-light",
