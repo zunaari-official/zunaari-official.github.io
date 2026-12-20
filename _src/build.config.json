@@ -11,7 +11,7 @@
       "ignition": ["after-first-light", "ascension-at-dawn", "neon-run"],
       "keep-the-light": ["northern-lights", "home", "the-light-we-carry"],
       "crimson-horizon": ["lionheart-rising", "keep-the-light", "home"],
-      "northern-lights": ["keep-the-light", "ignition"]
+      "northern-lights": ["keep-the-light", "ignition", "morning-horizon"]
     }
   }
 }

@@ -231,6 +231,11 @@
       "slug": "northern-lights",
       "title": "Northern Lights",
       "genres": ["Trance"]
+    },
+    {
+      "slug": "morning-horizon",
+      "title": "Morning Horizon",
+      "genres": ["Trance"]
     }
   ],
   "recordings": [
@@ -500,6 +505,15 @@
     {
       "slug": "northern-lights",
       "work": "northern-lights",
+      "versionLabel": null,
+      "displayArtist": "DJ Nova",
+      "durationMs": null,
+      "lyricsType": null,
+      "credits": []
+    },
+    {
+      "slug": "morning-horizon",
+      "work": "morning-horizon",
       "versionLabel": null,
       "displayArtist": "DJ Nova",
       "durationMs": null,
@@ -949,6 +963,14 @@
       "kind": "official-music-video",
       "published": "2026-11-08",
       "title": "AIRI – Home"
+    },
+    {
+      "id": "ZzKpkUNJsYE",
+      "slug": "dj-nova-morning-horizon",
+      "recording": "morning-horizon",
+      "kind": "video",
+      "published": "2026-11-01",
+      "title": "DJ Nova – Morning Horizon"
     },
     {
       "id": "BtC-JpIOuJk",
