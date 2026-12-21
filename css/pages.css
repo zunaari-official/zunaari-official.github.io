@@ -759,3 +759,152 @@ section > p.library-empty {
     justify-content: space-between;
   }
 }
+
+/* ---------- 音楽特集（/collections/） ---------- */
+/* 特集の目次（ページ内リンク。タップしやすいよう高さ44px以上） */
+.collection-index ul {
+  list-style: none;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.75rem;
+  margin: 2rem auto 0;
+  padding: 0;
+}
+
+.collection-index a {
+  display: inline-block;
+  min-height: 44px;
+  padding: 0.7rem 1.4rem;
+  border: 1px solid var(--border-subtle);
+  border-radius: 999px;
+  color: var(--text-primary);
+  font-size: 0.9rem;
+}
+
+.collection-index a:hover,
+.collection-index a:focus-visible {
+  border-color: var(--color-gold);
+  color: var(--color-gold);
+}
+
+/* 各特集（Home の section と同じ見出し。ページの中の区切りなので余白は小さめ） */
+.page-section .collection {
+  max-width: 960px;
+  margin: 3.5rem auto 0;
+  padding: 3.5rem 0 0;
+}
+
+.page-section .collection > h2 {
+  font-size: clamp(1.4rem, 3vw, 2rem);
+  margin-bottom: 1.75rem;
+}
+
+.collection__heading {
+  font-size: 1.05rem;
+  color: var(--text-secondary);
+  margin: 2.5rem 0 1rem;
+}
+
+/* 見出しと同じく左寄せ（Home の section > p の中央寄せを打ち消す） */
+.page-section .collection > .collection__note {
+  max-width: none;
+  text-align: left;
+  color: var(--text-secondary);
+  font-size: 0.88rem;
+  margin: -0.25rem 0 1rem;
+}
+
+.collection__note .en {
+  color: var(--text-en);
+  font-style: italic;
+}
+
+.collection__mixes {
+  list-style: none;
+  display: grid;
+  gap: 1rem;
+  margin: 0;
+  padding: 0;
+}
+
+.collection__mixes .start-mix {
+  max-width: none;
+  margin: 0;
+}
+
+/* 配信作品のカード（配信作品一覧と同じカード。見出しにそろえて左寄せ、幅は一覧の1枚分） */
+.collection__releases {
+  grid-template-columns: repeat(auto-fill, minmax(0, 240px));
+  justify-content: start;
+  max-width: none;
+  margin: 0;
+}
+
+.release-card h4 {
+  font-size: clamp(0.95rem, 2.4vw, 1.1rem);
+  line-height: 1.35;
+  margin: 0 0 0.2rem;
+  overflow-wrap: anywhere;
+  letter-spacing: 0.03em;
+}
+
+.release-card h4 a {
+  color: var(--text-primary);
+  text-decoration: underline;
+  text-decoration-color: rgba(205, 166, 106, 0.5);
+  text-underline-offset: 3px;
+}
+
+.release-card h4 a:hover,
+.release-card h4 a:focus-visible {
+  color: var(--color-gold);
+}
+
+.collection__links {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem 1.5rem;
+  margin-top: 2rem;
+}
+
+.collection__links .button {
+  margin-top: 0;
+}
+
+.collection__library {
+  display: inline-block;
+  padding: 0.7rem 0;
+  color: var(--text-primary);
+  font-size: 0.9rem;
+  text-decoration: underline;
+  text-decoration-color: rgba(205, 166, 106, 0.5);
+  text-underline-offset: 3px;
+}
+
+.collection__library:hover,
+.collection__library:focus-visible {
+  color: var(--color-gold);
+}
+
+.collections > .detail__back {
+  max-width: 960px;
+  margin: 3.5rem auto 0;
+}
+
+@media (max-width: 600px) {
+  .page-section .collection {
+    margin-top: 2.5rem;
+    padding-top: 2.5rem;
+  }
+
+  .collection__links .button {
+    display: block;
+    width: 100%;
+    text-align: center;
+    padding: 0.8rem 0.75rem;
+    letter-spacing: 0.04em;
+  }
+}

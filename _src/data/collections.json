@@ -1,0 +1,53 @@
+{
+  "schemaVersion": 1,
+  "collections": [
+    {
+      "slug": "night-drive",
+      "title": "Night Drive",
+      "description": {
+        "ja": "夜のドライブに寄り添う、シネマティックなインストゥルメンタル・トランス。",
+        "en": "Cinematic instrumental trance for the late-night road."
+      },
+      "mixes": [
+        {
+          "id": "DYsZAAjKLrg",
+          "title": "Night Drive Vol.3",
+          "artist": "DJ Nova",
+          "subtitle": "Cinematic Uplifting Trance Medley",
+          "published": "2025-12-27",
+          "durationSec": 1844
+        }
+      ],
+      "works": ["ignition", "after-first-light", "ascension-at-dawn"],
+      "worksNote": {
+        "ja": "夜のドライブに合う楽曲として選んだものです。長尺ミックスの収録曲ではありません。",
+        "en": "Picked for a night drive. These are not the tracks in the long mix."
+      },
+      "releases": ["ignition-night-drive-chapter"],
+      "releasesNote": {
+        "ja": "長尺ミックスとは別の配信作品です。",
+        "en": "A separate release from the long mix."
+      }
+    },
+    {
+      "slug": "journey-series",
+      "title": "Journey Series",
+      "description": {
+        "ja": "世界の風景を舞台に、希望や心の旅を描く音楽。",
+        "en": "Music inspired by landscapes around the world, hope and inner journeys."
+      },
+      "mixes": [
+        {
+          "id": "-OS_Nmlz01c",
+          "title": "A Dawn Journey – Complete Edition",
+          "artist": "DJ Nova × AIRI × SORA",
+          "subtitle": "Cinematic Music Journey",
+          "published": "2026-08-29",
+          "durationSec": 5637
+        }
+      ],
+      "works": ["home", "the-light-we-carry", "lionheart-rising", "crimson-horizon", "keep-the-light"],
+      "library": { "series": "Journey Series" }
+    }
+  ]
+}

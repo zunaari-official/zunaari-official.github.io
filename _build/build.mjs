@@ -2,14 +2,15 @@
 // zunaari music 公式サイト：静的ページ生成スクリプト（Phase 3-1）
 //
 // 入力：_src/data/catalog.json（公開用データ。許可した項目だけを持つ）
+//       _src/data/collections.json（音楽特集。楽曲・配信作品は catalog の slug で参照し、重複登録しない。ファイルがなければ特集ページを作らない）
 //       _src/build.config.json（生成するページの範囲・試作モード）
-// 出力：index.html の生成範囲（目印コメントの間）、music/、releases/ 以下の各ページ、
+// 出力：index.html の生成範囲（目印コメントの間）、music/、releases/、collections/ 以下の各ページ、
 //       404.html、sitemap.xml、robots.txt
 //
 // 使い方：
 //   node _build/build.mjs            検査してから生成（書き込み）
 //   node _build/build.mjs --check    生成結果とファイルが一致するかだけを確認（書き込まない）
-//   node _build/build.mjs --data <file> --config <file> --root <dir>   入力・出力先の差し替え（テスト用）
+//   node _build/build.mjs --data <file> --collections <file> --config <file> --root <dir>   入力・出力先の差し替え（テスト用）
 //   node _build/build.mjs --forbidden <ファイル>   公開してはいけない語の一覧（公開リポジトリ外で管理）でもデータを検査する
 //   node _build/build.mjs --root <作業コピー> --production   本番用の出力（noindex を外し、sitemap に全ページを載せる）。
 //                                    リポジトリを誤って本番用に書き換えないよう、--root で作業コピーを指定したときだけ使える
@@ -27,6 +28,7 @@ const opt = (name, fallback) => {
 };
 const ROOT = resolve(opt('--root', join(dirname(fileURLToPath(import.meta.url)), '..')));
 const DATA = resolve(opt('--data', join(ROOT, '_src/data/catalog.json')));
+const COLLECTIONS = resolve(opt('--collections', join(ROOT, '_src/data/collections.json')));
 const CONFIG = resolve(opt('--config', join(ROOT, '_src/build.config.json')));
 const CHECK = args.includes('--check');
 const PRODUCTION = args.includes('--production');
@@ -40,6 +42,8 @@ if (PRODUCTION && !args.includes('--root')) {
 // ---------------------------------------------------------------------------
 const catalog = JSON.parse(readFileSync(DATA, 'utf8'));
 const config = JSON.parse(readFileSync(CONFIG, 'utf8'));
+// 音楽特集（任意）。ファイルがなければ特集ページ・特集へのリンクは作らない
+const collectionsData = existsSync(COLLECTIONS) ? JSON.parse(readFileSync(COLLECTIONS, 'utf8')) : null;
 // 試作モード：全ページに noindex を付け、sitemap には Home だけを載せる
 const PREVIEW = PRODUCTION ? false : config.preview === true;
 // SNS 共有時の画像：cover＝ジャケット（YouTubeのみの楽曲は動画画像）、common＝全ページでサイト共通画像（images/ogp.jpg）
@@ -66,6 +70,11 @@ const ALLOWED = {
   home: ['latestVideo', 'releases'],
   config: ['preview', 'pages', 'ogImage', 'related'],
   related: ['music', 'manual'],
+  // 音楽特集：works・releases は catalog の slug、mixes は catalog にない長尺動画（公開済み・公式チャンネル）だけ
+  collectionsTop: ['schemaVersion', 'collections'],
+  collection: ['slug', 'title', 'description', 'mixes', 'works', 'worksNote', 'releases', 'releasesNote', 'library'],
+  mix: ['id', 'title', 'artist', 'subtitle', 'published', 'durationSec'],
+  collectionLibrary: ['series', 'genre'],
 };
 const ENUM = {
   artistKind: ['project', 'character', 'collaborator', 'unit'],
@@ -310,6 +319,74 @@ if (config.related?.manual !== undefined) {
       seen.add(t);
     }
     relatedManual.set(s, list);
+  }
+}
+
+// 音楽特集の検査。楽曲・配信作品は生成するページだけを指し、長尺動画は catalog の動画と重ならない
+const collections = [];
+if (collectionsData) {
+  keysOnly(collectionsData, ALLOWED.collectionsTop, 'collections');
+  walkStrings(collectionsData, 'collections');
+  if (collectionsData.schemaVersion !== 1) err(`collections.schemaVersion が 1 ではない（${collectionsData.schemaVersion}）`);
+  const list = collectionsData.collections;
+  if (!Array.isArray(list) || !list.length) err('collections.collections: 1件以上の配列');
+  else {
+    uniqueSlugs(list, 'collections');
+    const mixIds = new Set();
+    const bilingual = (o, at, required) => {
+      if (o === undefined && !required) return;
+      keysOnly(o, ['ja', 'en'], at);
+      for (const k of ['ja', 'en']) if (typeof o?.[k] !== 'string' || !o[k].trim()) err(`${at}.${k}: 文が必要`);
+    };
+    const slugList = (arr, at, has, kind) => {
+      if (arr === undefined) return [];
+      if (!Array.isArray(arr) || !arr.length) { err(`${at}: 1件以上の配列（なければ項目ごと省く）`); return []; }
+      const seen = new Set();
+      for (const s of arr) {
+        if (!has(s)) err(`${at}: ${s} は生成する${kind}ページにない`);
+        if (seen.has(s)) err(`${at}: ${s} が重複`);
+        seen.add(s);
+      }
+      return arr;
+    };
+    list.forEach((c, i) => {
+      const at = `collections[${i}]${c?.slug ? `（${c.slug}）` : ''}`;
+      keysOnly(c, ALLOWED.collection, at);
+      if (typeof c?.title !== 'string' || !c.title.trim()) err(`${at}.title: 名前が必要`);
+      bilingual(c?.description, `${at}.description`, true);
+      bilingual(c?.worksNote, `${at}.worksNote`, false);
+      bilingual(c?.releasesNote, `${at}.releasesNote`, false);
+      slugList(c?.works, `${at}.works`, (s) => musicPages.has(s), '楽曲');
+      slugList(c?.releases, `${at}.releases`, (s) => releasePages.has(s), '配信作品');
+      if (c?.worksNote && !c.works) err(`${at}.worksNote: works と一緒に指定`);
+      if (c?.releasesNote && !c.releases) err(`${at}.releasesNote: releases と一緒に指定`);
+      if (c?.mixes !== undefined) {
+        if (!Array.isArray(c.mixes) || !c.mixes.length) err(`${at}.mixes: 1件以上の配列（なければ項目ごと省く）`);
+        else c.mixes.forEach((m, j) => {
+          const mt = `${at}.mixes[${j}]`;
+          keysOnly(m, ALLOWED.mix, mt);
+          if (!/^[A-Za-z0-9_-]{11}$/.test(m?.id || '')) err(`${mt}.id: 動画IDの形式が不正`);
+          else if (videoIds.has(m.id)) err(`${mt}.id: ${m.id} は catalog の動画にある（catalog の動画は楽曲ページから案内する）`);
+          else if (mixIds.has(m.id)) err(`${mt}.id: ${m.id} が重複`);
+          mixIds.add(m?.id);
+          for (const k of ['title', 'artist']) if (typeof m?.[k] !== 'string' || !m[k].trim()) err(`${mt}.${k}: 文字が必要`);
+          if (m?.subtitle !== undefined && (typeof m.subtitle !== 'string' || !m.subtitle.trim())) err(`${mt}.subtitle: 空にしない（なければ項目ごと省く）`);
+          validDate(m?.published, mt);
+          if (!(Number.isInteger(m?.durationSec) && m.durationSec > 0)) err(`${mt}.durationSec: 正の整数（秒）`);
+        });
+      }
+      if (c?.library !== undefined) {
+        keysOnly(c.library, ALLOWED.collectionLibrary, `${at}.library`);
+        const entries = Object.entries(c.library || {});
+        if (entries.length !== 1) err(`${at}.library: series か genre のどちらか1つ`);
+        for (const [k, label] of entries) {
+          const key = k === 'genre' ? 'genres' : 'series';
+          if (typeof label !== 'string' || ![...works.values()].some((w) => musicPages.has(w.slug) && (w[key] || []).includes(label))) err(`${at}.library.${k}: 「${label}」に当たる楽曲がない`);
+        }
+      }
+      if (!c?.mixes && !c?.works && !c?.releases) err(`${at}: mixes・works・releases のどれもない（空の特集は出さない）`);
+      collections.push(c);
+    });
   }
 }
 
@@ -715,6 +792,8 @@ function relatedWorks(work) {
 }
 // 手動指定の推薦先も、自動選定の候補と同じく公開日のある楽曲ページに限る（書き込み前の検査で止める）
 for (const [s, list] of relatedManual) for (const t of list) if (musicPages.has(t) && !datesOf(t).length) err(`build.config.related.manual.${s}: ${t} は公開日がない`);
+// 特集の楽曲も、公開日のある楽曲ページに限る
+for (const c of collections) for (const t of c.works || []) if (musicPages.has(t) && !datesOf(t).length) err(`collections（${c.slug}）.works: ${t} は公開日がない`);
 if (errors.length) {
   console.error(`検査エラー ${errors.length} 件。ファイルは書き込んでいません。`);
   for (const e of errors) console.error('  - ' + e);
@@ -729,6 +808,22 @@ function relatedSection(work) {
     '      <h2 id="related-heading">関連楽曲 / Related tracks</h2>',
     '      <ul class="related-list">',
     ...list.map((w) => `        <li class="related-item"><a class="related-item__title" href="${musicUrl(w.slug)}">${esc(w.title)}</a> <span class="related-item__artist">${esc([...new Set(recordingsOf(w.slug).map((r) => r.displayArtist))].join(' / '))}</span></li>`),
+    '      </ul>',
+    '    </section>',
+    '',
+  ];
+}
+
+// 楽曲ページから、その曲を含む特集へ戻るリンク（特集の掲載順。含まれていなければ欄ごと出さない）
+const collectionUrl = (slug) => `/collections/#${slug}`;
+function collectionsOfWork(work) {
+  const list = collections.filter((c) => (c.works || []).includes(work.slug));
+  if (!list.length) return [];
+  return [
+    '    <section class="detail__section" aria-labelledby="collections-heading">',
+    '      <h2 id="collections-heading">この特集を楽しむ / Explore this collection</h2>',
+    '      <ul class="related-list">',
+    ...list.map((c) => `        <li class="related-item"><a class="related-item__title" href="${collectionUrl(c.slug)}">${esc(c.title)}</a> <span class="related-item__artist">音楽特集 / Music Collection</span></li>`),
     '      </ul>',
     '    </section>',
     '',
@@ -805,6 +900,7 @@ function musicDetail(work) {
     '    </section>',
     '',
     ...relatedSection(work),
+    ...collectionsOfWork(work),
     '    <p class="detail__back"><a href="/music/">← Music Library / 楽曲一覧</a></p>',
     '  </article>',
   ];
@@ -991,6 +1087,94 @@ function releasesIndex() {
   }));
 }
 
+// 音楽特集の一覧（1ページに全特集。各特集は固定アンカー #<slug>）。
+// 長尺ミックスは Home の Start here と同じカード（画像なし。YouTube へ新しいタブで進む）、
+// おすすめ楽曲は関連楽曲と同じ行、配信作品は配信作品一覧と同じカード
+const longDuration = (sec) => {
+  const h = Math.floor(sec / 3600), m = Math.floor((sec % 3600) / 60), x = sec % 60;
+  return h ? `${h}:${String(m).padStart(2, '0')}:${String(x).padStart(2, '0')}` : `${m}:${String(x).padStart(2, '0')}`;
+};
+const isoSeconds = (sec) => `PT${Math.floor(sec / 3600) ? `${Math.floor(sec / 3600)}H` : ''}${Math.floor((sec % 3600) / 60)}M${sec % 60}S`;
+function collectionSection(c) {
+  const id = `collection-${c.slug}-heading`;
+  const sub = (key, ja, en) => `      <h3 class="collection__heading" id="collection-${c.slug}-${key}">${ja} / ${en}</h3>`;
+  const note = (n) => (n ? [`      <p class="collection__note">${esc(n.ja)}<br><span class="en">${esc(n.en)}</span></p>`] : []);
+  const libraryLinks = [
+    ...Object.entries(c.library || {}).map(([k, label]) => `        <a class="button" href="/music/?${k}=${facetToken(label)}">${esc(label)}の楽曲をすべて見る / All ${esc(label)} tracks</a>`),
+    '        <a class="collection__library" href="/music/">Music Libraryで探す / Browse the Music Library →</a>',
+  ];
+  return [
+    `    <section class="collection" id="${c.slug}" aria-labelledby="${id}">`,
+    `      <h2 id="${id}">${esc(c.title)}</h2>`,
+    `      <p>${esc(c.description.ja)}</p>`,
+    `      <p class="en">${esc(c.description.en)}</p>`,
+    ...(c.mixes ? [
+      sub('mixes', '長尺ミックスで聴く', 'Long mix'),
+      '      <ul class="collection__mixes">',
+      ...c.mixes.flatMap((m) => [
+        '        <li>',
+        `          <a class="start-mix" href="https://youtu.be/${m.id}" ${ext}>`,
+        `            <span class="start-mix__badge"><span class="start-mix__source">YouTube</span><span class="start-mix__sep"> ・ </span><time class="start-mix__length" datetime="${isoSeconds(m.durationSec)}">${longDuration(m.durationSec)}</time></span>`,
+        '            <span class="start-mix__body">',
+        `              <span class="start-card__artist">${esc(m.artist)}</span>`,
+        `              <span class="start-card__title">${esc(m.title)}</span>`,
+        ...(m.subtitle ? [`              <span class="start-card__meta">${esc(m.subtitle)}</span>`] : []),
+        `              <span class="start-card__meta">YouTube公開日 <time datetime="${m.published}">${dots(m.published)}</time></span>`,
+        '              <span class="start-card__dest">YouTubeで見る / Watch on YouTube<span class="visually-hidden">（新しいタブで開きます）</span></span>',
+        '            </span>',
+        '          </a>',
+        '        </li>',
+      ]),
+      '      </ul>',
+    ] : []),
+    ...(c.works ? [
+      sub('works', 'おすすめの楽曲', 'Recommended tracks'),
+      ...note(c.worksNote),
+      '      <ul class="related-list">',
+      ...c.works.map((s) => works.get(s)).map((w) => `        <li class="related-item"><a class="related-item__title" href="${musicUrl(w.slug)}">${esc(w.title)}</a> <span class="related-item__artist">${esc([...new Set(recordingsOf(w.slug).map((r) => r.displayArtist))].join(' / '))}</span></li>`),
+      '      </ul>',
+    ] : []),
+    ...(c.releases ? [
+      sub('releases', '配信作品', 'Releases'),
+      ...note(c.releasesNote),
+      '      <ol class="release-list collection__releases">',
+      ...c.releases.flatMap((s) => releaseCard(releases.get(s), { coverHref: releaseUrl(s), coverLabel: 'の詳細', pathPrefix: '/', titleHref: releaseUrl(s), heading: 'h4', reveal: false })),
+      '      </ol>',
+    ] : []),
+    '      <p class="collection__links">',
+    ...libraryLinks,
+    '      </p>',
+    '    </section>',
+    '',
+  ];
+}
+function collectionsIndex() {
+  const names = collections.map((c) => c.title);
+  const body = [
+    '  <section class="page-section collections" aria-labelledby="page-title">',
+    '    <h1 id="page-title">Music Collections / 音楽特集</h1>',
+    '    <p>テーマから音楽を探す特集です。長尺ミックス、おすすめの楽曲、配信作品をまとめています。</p>',
+    '    <p class="en">Explore music by theme: long mixes, recommended tracks and releases.</p>',
+    '    <nav class="collection-index" aria-label="特集の一覧 / Collections">',
+    '      <ul>',
+    ...collections.map((c) => `        <li><a href="#${c.slug}">${esc(c.title)}</a></li>`),
+    '      </ul>',
+    '    </nav>',
+    '',
+    ...collections.flatMap(collectionSection),
+    '    <p class="detail__back"><a href="/music/">← Music Library / 楽曲一覧</a></p>',
+    '  </section>',
+  ];
+  return withNote(page({
+    path: '/collections/',
+    title: 'Music Collections | zunaari music',
+    description: `Music collections by zunaari music: ${names.join(', ')}. Long mixes, recommended tracks and releases. / zunaari music の音楽特集（${names.join('・')}）。長尺ミックス、おすすめの楽曲、配信作品。`,
+    og: defaultOg,
+    crumbs: [['Home', '/'], ['Collections']],
+    body,
+  }));
+}
+
 // 存在しないURLで表示するページ（GitHub Pages は階層に関係なくルートの 404.html を返すので、リンクはすべてルートから書く）
 function notFoundPage() {
   const body = [
@@ -1041,15 +1225,23 @@ const outputs = new Map();
     const key = m[1] === 'genre' ? 'genres' : 'series';
     if (![...works.values()].some((w) => musicPages.has(w.slug) && (w[key] || []).some((v) => facetToken(v) === m[2]))) err(`index.html：music/?${m[1]}=${m[2]} に当たる楽曲がない`);
   }
+  // Home の手書き部分から特集へのリンク：特集ページがあり、アンカーが実在する特集だけを指す
+  for (const m of html.matchAll(/href="collections\/(?:#([^"]*))?"/g)) {
+    if (!collections.length) err('index.html：collections/ へのリンクがあるが、特集のデータがない');
+    else if (m[1] !== undefined && !collections.some((c) => c.slug === m[1])) err(`index.html：collections/#${m[1]} に当たる特集がない`);
+  }
   outputs.set('index.html', html);
 }
 for (const s of musicPages) outputs.set(`music/${s}/index.html`, musicDetail(works.get(s)));
 for (const s of releasePages) outputs.set(`releases/${s}/index.html`, releaseDetail(releases.get(s)));
 outputs.set('music/index.html', musicIndex());
 outputs.set('releases/index.html', releasesIndex());
+if (collections.length) outputs.set('collections/index.html', collectionsIndex());
 outputs.set('404.html', notFoundPage());
-// sitemap の順：Home、楽曲一覧、楽曲（一覧と同じ順）、配信作品一覧、配信作品（新しい順）
+// sitemap の順：Home、楽曲一覧、楽曲（一覧と同じ順）、音楽特集、配信作品一覧、配信作品（新しい順）
+// 特集は楽曲の後・配信作品一覧の前（アンカーは別URLとして載せない）
 const indexable = PREVIEW ? ['/'] : ['/', '/music/', ...[...musicPages].map((s) => ({ s, d: datesOf(s)[0] })).sort((a, b) => b.d.localeCompare(a.d) || a.s.localeCompare(b.s)).map(({ s }) => musicUrl(s)),
+  ...(collections.length ? ['/collections/'] : []),
   '/releases/', ...[...releasePages].map((s) => releases.get(s)).sort((a, b) => b.releaseDate.localeCompare(a.releaseDate) || a.slug.localeCompare(b.slug)).map((r) => releaseUrl(r.slug))];
 outputs.set('sitemap.xml', sitemap(indexable));
 outputs.set('robots.txt', robots());
@@ -1070,6 +1262,7 @@ for (const dir of ['music', 'releases']) {
     if (statSync(join(d, name)).isDirectory() && existsSync(join(ROOT, p)) && !outputs.has(p)) stale.push(p);
   }
 }
+if (existsSync(join(ROOT, 'collections/index.html')) && !outputs.has('collections/index.html')) stale.push('collections/index.html');
 
 const normalize = (s) => s.replace(/\r\n/g, '\n');
 let changed = 0;

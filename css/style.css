@@ -859,6 +859,28 @@ section > p.release-more {
   }
 }
 
+/* ---------- Works の下の音楽特集への入口（Journey のカードの直下に1つ） ---------- */
+.works-collections {
+  max-width: 700px;
+  margin: 2.5rem auto 0;
+  text-align: center;
+}
+
+.works-collections p {
+  color: var(--text-secondary);
+  margin-bottom: 0.25rem;
+}
+
+.works-collections p.en {
+  font-size: 0.92rem;
+  color: var(--text-en);
+  font-style: italic;
+}
+
+.works-collections .button {
+  margin-top: 1.25rem;
+}
+
 /* ---------- はじめての方へ（Latest の下。アーティストの代表曲と長尺ミックスへの入口） ---------- */
 .start-here {
   max-width: var(--content-width);
@@ -1379,6 +1401,13 @@ section > p.release-more {
   .start-here__library .button {
     display: block;
     margin-top: 1.25rem;
+    padding: 0.8rem 0.75rem;
+    letter-spacing: 0.04em;
+  }
+
+  /* 特集への入口のボタンも同じく欄の幅いっぱい（320px でも1行に収める） */
+  .works-collections .button {
+    display: block;
     padding: 0.8rem 0.75rem;
     letter-spacing: 0.04em;
   }
