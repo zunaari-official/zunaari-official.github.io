@@ -881,6 +881,23 @@ section > p.release-more {
   margin-top: 1.25rem;
 }
 
+/* 入口の直下の、特集1つへのテキストリンク（タップしやすいよう高さ44px以上） */
+.works-collections__link {
+  display: table;
+  margin: 0.75rem auto 0;
+  padding: 0.7rem 0;
+  color: var(--color-gold);
+  font-size: 0.85rem;
+  text-decoration: underline;
+  text-decoration-color: rgba(205, 166, 106, 0.4);
+  text-underline-offset: 0.2em;
+}
+
+.works-collections__link:hover,
+.works-collections__link:focus-visible {
+  text-decoration-color: var(--color-gold);
+}
+
 /* ---------- はじめての方へ（Latest の下。アーティストの代表曲と長尺ミックスへの入口） ---------- */
 .start-here {
   max-width: var(--content-width);

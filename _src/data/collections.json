@@ -48,6 +48,41 @@
       ],
       "works": ["home", "the-light-we-carry", "lionheart-rising", "crimson-horizon", "keep-the-light"],
       "library": { "series": "Journey Series" }
+    },
+    {
+      "slug": "winter-trilogy",
+      "title": "Winter Trilogy / 冬三部作",
+      "description": {
+        "ja": "希望の灯火を守り、光を求めて旅をし、やがて自らの光を生み出す。世界の冬景色を舞台に、AIRI、DJ Nova、SORAが紡ぐ3つの物語。",
+        "en": "Protect the light. Journey toward the light. Create your own light. Three stories set against the winter landscapes of the world, told through the music of AIRI, DJ Nova and SORA."
+      },
+      "works": ["keep-the-light", "northern-lights", "frozen-fire"],
+      "chapters": {
+        "keep-the-light": {
+          "theme": { "ja": "希望", "en": "HOPE" },
+          "location": { "ja": "ノルウェー・ロフォーテン諸島", "en": "Lofoten Islands, Norway" },
+          "description": {
+            "ja": "極夜の静寂の中、小さな灯火を守りながら歩き続ける。",
+            "en": "In the silence of the polar night, AIRI keeps walking, protecting a small light."
+          }
+        },
+        "northern-lights": {
+          "theme": { "ja": "旅", "en": "JOURNEY" },
+          "location": { "ja": "アメリカ・アラスカ", "en": "Alaska, USA" },
+          "description": {
+            "ja": "雪に覆われた道を北へ進み、オーロラの下で光と出会う。",
+            "en": "DJ Nova travels north along snow-covered roads and encounters the light beneath the aurora."
+          }
+        },
+        "frozen-fire": {
+          "theme": { "ja": "覚醒", "en": "AWAKENING" },
+          "location": { "ja": "日本・北海道 旭岳", "en": "Mount Asahidake, Hokkaido, Japan" },
+          "description": {
+            "ja": "凍てつく世界の中で内なる炎を目覚めさせ、自らの光を生み出す。",
+            "en": "In a frozen world, SORA awakens the fire within and creates her own light."
+          }
+        }
+      }
     }
   ]
 }

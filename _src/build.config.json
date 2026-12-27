@@ -6,14 +6,15 @@
     "releases": "all"
   },
   "related": {
-    "music": ["break-the-system", "home", "across-a-thousand-shores", "ignition", "keep-the-light", "neon-run", "crimson-horizon", "the-light-we-carry", "northern-lights"],
+    "music": ["break-the-system", "home", "across-a-thousand-shores", "ignition", "keep-the-light", "neon-run", "crimson-horizon", "the-light-we-carry", "northern-lights", "frozen-fire"],
     "manual": {
       "ignition": ["after-first-light", "ascension-at-dawn", "neon-run"],
       "keep-the-light": ["northern-lights", "home", "the-light-we-carry"],
       "crimson-horizon": ["lionheart-rising", "keep-the-light", "home"],
       "northern-lights": ["keep-the-light", "ignition", "morning-horizon"],
       "neon-run": ["break-the-system", "lionheart-rising", "crimson-horizon"],
-      "break-the-system": ["neon-run", "lionheart-rising", "crimson-horizon"]
+      "break-the-system": ["neon-run", "lionheart-rising", "crimson-horizon"],
+      "frozen-fire": ["neon-run", "lionheart-rising", "crimson-horizon"]
     }
   }
 }

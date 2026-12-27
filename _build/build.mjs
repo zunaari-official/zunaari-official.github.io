@@ -72,7 +72,9 @@ const ALLOWED = {
   related: ['music', 'manual'],
   // 音楽特集：works・releases は catalog の slug、mixes は catalog にない長尺動画（公開済み・公式チャンネル）だけ
   collectionsTop: ['schemaVersion', 'collections'],
-  collection: ['slug', 'title', 'description', 'mixes', 'works', 'worksNote', 'releases', 'releasesNote', 'library'],
+  collection: ['slug', 'title', 'description', 'mixes', 'works', 'worksNote', 'releases', 'releasesNote', 'library', 'chapters'],
+  // 章立ての特集（任意）：works の slug をキーに、章ごとのテーマ・舞台・紹介文を持つ。章の順番は works の順（ここには順番を書かない）
+  chapter: ['theme', 'location', 'description'],
   mix: ['id', 'title', 'artist', 'subtitle', 'published', 'durationSec'],
   collectionLibrary: ['series', 'genre'],
 };
@@ -98,6 +100,8 @@ function lyricsVersions(l) {
   ];
 }
 const lyricsInitial = (l) => (l.versions ? l.initial : 'en');
+// 章番号（works の順番から決める）
+const CHAPTER_NO = ['I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII', 'IX', 'X'];
 const SLUG = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
 const DATE = /^\d{4}-\d{2}-\d{2}$/;
 // 内部情報の混入を防ぐ検出。公開コードにはローカルパスの検出だけを書き、
@@ -383,6 +387,25 @@ if (collectionsData) {
           const key = k === 'genre' ? 'genres' : 'series';
           if (typeof label !== 'string' || ![...works.values()].some((w) => musicPages.has(w.slug) && (w[key] || []).includes(label))) err(`${at}.library.${k}: 「${label}」に当たる楽曲がない`);
         }
+      }
+      if (c?.chapters !== undefined) {
+        const ch = c.chapters, ct = `${at}.chapters`;
+        const order = Array.isArray(c.works) ? c.works : [];
+        if (!ch || typeof ch !== 'object' || Array.isArray(ch) || !Object.keys(ch).length) err(`${ct}: { 楽曲の slug: 章の情報 } の形で works と同じ件数（なければ項目ごと省く）`);
+        else {
+          if (order.length < 2 || order.length > CHAPTER_NO.length) err(`${ct}: works は 2〜${CHAPTER_NO.length} 件`);
+          for (const s of order) if (!Object.hasOwn(ch, s)) err(`${ct}: works の ${s} に当たる章がない`);
+          for (const [s, info] of Object.entries(ch)) {
+            if (!order.includes(s)) err(`${ct}: ${s} は works にない`);
+            keysOnly(info, ALLOWED.chapter, `${ct}.${s}`);
+            for (const k of ALLOWED.chapter) {
+              bilingual(info?.[k], `${ct}.${s}.${k}`, true);
+              for (const l of ['ja', 'en']) if (/[<>]/.test(info?.[k]?.[l])) err(`${ct}.${s}.${k}.${l}: HTML のタグや < > は使えない`);
+            }
+          }
+        }
+        // 特集名は「英語 / 日本語」。楽曲ページの章ナビで日英それぞれの名前を使う
+        if (typeof c.title === 'string' && (c.title.split(' / ').length !== 2 || c.title.split(' / ').some((x) => !x.trim()))) err(`${at}.title: 章立ての特集は「英語 / 日本語」の形`);
       }
       if (!c?.mixes && !c?.works && !c?.releases) err(`${at}: mixes・works・releases のどれもない（空の特集は出さない）`);
       collections.push(c);
@@ -794,6 +817,9 @@ function relatedWorks(work) {
 for (const [s, list] of relatedManual) for (const t of list) if (musicPages.has(t) && !datesOf(t).length) err(`build.config.related.manual.${s}: ${t} は公開日がない`);
 // 特集の楽曲も、公開日のある楽曲ページに限る
 for (const c of collections) for (const t of c.works || []) if (musicPages.has(t) && !datesOf(t).length) err(`collections（${c.slug}）.works: ${t} は公開日がない`);
+// 章のカードは公式MVのサムネイルを使う（画像ファイルの有無は動画の検査で確認済み）
+const chapterVideo = (s) => recordingsOf(s).flatMap((r) => videosOf(r.slug)).filter((v) => v.kind === 'official-music-video' && v.image).at(-1);
+for (const c of collections) if (c.chapters) for (const s of c.works) if (!chapterVideo(s)) err(`collections（${c.slug}）.chapters.${s}: 公式MVのサムネイルがない`);
 if (errors.length) {
   console.error(`検査エラー ${errors.length} 件。ファイルは書き込んでいません。`);
   for (const e of errors) console.error('  - ' + e);
@@ -817,7 +843,8 @@ function relatedSection(work) {
 // 楽曲ページから、その曲を含む特集へ戻るリンク（特集の掲載順。含まれていなければ欄ごと出さない）
 const collectionUrl = (slug) => `/collections/#${slug}`;
 function collectionsOfWork(work) {
-  const list = collections.filter((c) => (c.works || []).includes(work.slug));
+  // 章立ての特集へは章ナビ（chapterNav）から戻るので、ここには重ねて出さない
+  const list = collections.filter((c) => !c.chapters && (c.works || []).includes(work.slug));
   if (!list.length) return [];
   return [
     '    <section class="detail__section" aria-labelledby="collections-heading">',
@@ -828,6 +855,46 @@ function collectionsOfWork(work) {
     '    </section>',
     '',
   ];
+}
+
+// 章立ての特集：works の順に章番号を付け、曲名・名義は catalog から取る（特集ページのカードと楽曲ページの章ナビで共通）
+const chaptersOf = (c) => c.works.map((s, i) => ({
+  no: `Chapter ${CHAPTER_NO[i]}`,
+  slug: s,
+  name: `${[...new Set(recordingsOf(s).map((r) => r.displayArtist))].join(' / ')} – ${works.get(s).title}`,
+  ...c.chapters[s],
+}));
+// 特集名「英語 / 日本語」を言語ごとに分ける（英語だけの特集名は両方とも同じ）
+const collectionName = (c) => {
+  const [en, ja = en] = c.title.split(' / ');
+  return { en, ja };
+};
+// 楽曲ページの章ナビ：章順で固定。今の章はリンクにせず、次の章（最終章では第1章）を目立たせる
+function chapterNav(work) {
+  return collections.filter((c) => c.chapters && c.works.includes(work.slug)).flatMap((c) => {
+    const id = `chapters-${c.slug}-heading`;
+    const list = chaptersOf(c);
+    const now = list.findIndex((ch) => ch.slug === work.slug);
+    const last = now === list.length - 1;
+    const next = last ? 0 : now + 1;
+    const name = collectionName(c);
+    return [
+      `    <section class="detail__section chapter-nav" aria-labelledby="${id}">`,
+      `      <h2 id="${id}">${esc(c.title)}</h2>`,
+      '      <ol class="chapter-nav__list">',
+      ...list.map((ch, i) => {
+        const state = i === now ? '現在の章 / Current chapter' : i === next ? (last ? '第1章へ戻る / Return to Chapter I' : '次の章 / Next chapter') : '';
+        const row = `<span class="chapter-nav__no">${ch.no}</span> <span class="chapter-nav__title">${esc(ch.name)}</span> <span class="chapter-nav__theme">${esc(ch.theme.en)} / ${esc(ch.theme.ja)}</span>${state ? ` <span class="chapter-nav__state">${state}</span>` : ''}`;
+        return i === now
+          ? `        <li class="chapter-nav__item chapter-nav__item--current" aria-current="step"><div class="chapter-nav__row">${row}</div></li>`
+          : `        <li class="chapter-nav__item${i === next ? ' chapter-nav__item--next' : ''}"><a class="chapter-nav__row" href="${musicUrl(ch.slug)}">${row}</a></li>`;
+      }),
+      '      </ol>',
+      `      <p class="chapter-nav__all"><a class="collection__library" href="${collectionUrl(c.slug)}">${esc(name.ja)}の特集へ / Explore ${esc(name.en)}</a></p>`,
+      '    </section>',
+      '',
+    ];
+  });
 }
 
 function musicDetail(work) {
@@ -899,6 +966,7 @@ function musicDetail(work) {
     '      </ul>',
     '    </section>',
     '',
+    ...chapterNav(work),
     ...relatedSection(work),
     ...collectionsOfWork(work),
     '    <p class="detail__back"><a href="/music/">← Music Library / 楽曲一覧</a></p>',
@@ -1095,6 +1163,30 @@ const longDuration = (sec) => {
   return h ? `${h}:${String(m).padStart(2, '0')}:${String(x).padStart(2, '0')}` : `${m}:${String(x).padStart(2, '0')}`;
 };
 const isoSeconds = (sec) => `PT${Math.floor(sec / 3600) ? `${Math.floor(sec / 3600)}H` : ''}${Math.floor((sec % 3600) / 60)}M${sec % 60}S`;
+// 章立ての特集のカード。画像は公式MVのサムネイル、リンクは楽曲ページへの1つだけ（カード全体を押せる）
+function chapterCards(c) {
+  return [
+    '      <ol class="chapter-list">',
+    ...chaptersOf(c).flatMap((ch) => {
+      const img = chapterVideo(ch.slug).image;
+      return [
+        '        <li class="chapter-card">',
+        `          <img class="chapter-card__img" src="/${img.base}-${img.src}.webp" srcset="${img.widths.map((w) => `/${img.base}-${w}.webp ${w}w`).join(', ')}" sizes="(max-width: 767px) min(480px, calc(100vw - 2.5rem)), 306px" width="${img.width}" height="${img.height}" loading="lazy" decoding="async" alt="${esc(img.alt)}">`,
+        '          <div class="chapter-card__body">',
+        `            <p class="chapter-card__no">${ch.no}</p>`,
+        `            <h3>${esc(ch.name)}</h3>`,
+        `            <p class="chapter-card__theme">${esc(ch.theme.en)} / ${esc(ch.theme.ja)}</p>`,
+        `            <p class="chapter-card__location"><span class="visually-hidden">舞台 / Location：</span>${esc(ch.location.en)}<br>${esc(ch.location.ja)}</p>`,
+        `            <p class="chapter-card__text">${esc(ch.description.ja)}</p>`,
+        `            <p class="chapter-card__text en" lang="en">${esc(ch.description.en)}</p>`,
+        `            <a class="chapter-card__link" href="${musicUrl(ch.slug)}">楽曲詳細へ / View track<span class="visually-hidden">（${esc(ch.name)}）</span></a>`,
+        '          </div>',
+        '        </li>',
+      ];
+    }),
+    '      </ol>',
+  ];
+}
 function collectionSection(c) {
   const id = `collection-${c.slug}-heading`;
   const sub = (key, ja, en) => `      <h3 class="collection__heading" id="collection-${c.slug}-${key}">${ja} / ${en}</h3>`;
@@ -1127,7 +1219,7 @@ function collectionSection(c) {
       ]),
       '      </ul>',
     ] : []),
-    ...(c.works ? [
+    ...(c.chapters ? chapterCards(c) : c.works ? [
       sub('works', 'おすすめの楽曲', 'Recommended tracks'),
       ...note(c.worksNote),
       '      <ul class="related-list">',
@@ -1149,7 +1241,7 @@ function collectionSection(c) {
   ];
 }
 function collectionsIndex() {
-  const names = collections.map((c) => c.title);
+  const names = collections.map(collectionName);
   const body = [
     '  <section class="page-section collections" aria-labelledby="page-title">',
     '    <h1 id="page-title">Music Collections / 音楽特集</h1>',
@@ -1168,7 +1260,7 @@ function collectionsIndex() {
   return withNote(page({
     path: '/collections/',
     title: 'Music Collections | zunaari music',
-    description: `Music collections by zunaari music: ${names.join(', ')}. Long mixes, recommended tracks and releases. / zunaari music の音楽特集（${names.join('・')}）。長尺ミックス、おすすめの楽曲、配信作品。`,
+    description: `Music collections by zunaari music: ${names.map((n) => n.en).join(', ')}. Long mixes, recommended tracks and releases. / zunaari music の音楽特集（${names.map((n) => n.ja).join('・')}）。長尺ミックス、おすすめの楽曲、配信作品。`,
     og: defaultOg,
     crumbs: [['Home', '/'], ['Collections']],
     body,
@@ -1236,7 +1328,13 @@ for (const s of musicPages) outputs.set(`music/${s}/index.html`, musicDetail(wor
 for (const s of releasePages) outputs.set(`releases/${s}/index.html`, releaseDetail(releases.get(s)));
 outputs.set('music/index.html', musicIndex());
 outputs.set('releases/index.html', releasesIndex());
-if (collections.length) outputs.set('collections/index.html', collectionsIndex());
+if (collections.length) {
+  const html = collectionsIndex();
+  // 特集のアンカー（slug）が、ページの枠や見出しの id と重ならないこと
+  const ids = [...html.matchAll(/\sid="([^"]*)"/g)].map((m) => m[1]);
+  for (const x of new Set(ids.filter((v, i) => ids.indexOf(v) !== i))) err(`collections/index.html: id「${x}」が重複（特集の slug を変える）`);
+  outputs.set('collections/index.html', html);
+}
 outputs.set('404.html', notFoundPage());
 // sitemap の順：Home、楽曲一覧、楽曲（一覧と同じ順）、音楽特集、配信作品一覧、配信作品（新しい順）
 // 特集は楽曲の後・配信作品一覧の前（アンカーは別URLとして載せない）

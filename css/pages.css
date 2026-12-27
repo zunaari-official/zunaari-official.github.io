@@ -894,6 +894,186 @@ section > p.library-empty {
   margin: 3.5rem auto 0;
 }
 
+/* 章立ての特集のカード（PCは3列、スマホは1列。リンクは1つだけで、カード全体を押せる） */
+.chapter-list {
+  list-style: none;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 1.25rem;
+  margin: 2.5rem 0 0;
+  padding: 0;
+}
+
+.chapter-card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  background: var(--bg-elevated);
+  border: 1px solid var(--border-subtle);
+  border-radius: 12px;
+  transition: border-color 0.35s ease, box-shadow 0.35s ease;
+}
+
+.chapter-card:hover {
+  border-color: rgba(205, 166, 106, 0.4);
+  box-shadow: 0 0 24px var(--glow-gold);
+}
+
+.chapter-card__img {
+  width: 100%;
+  height: auto;
+  aspect-ratio: 16 / 9;
+  object-fit: cover;
+}
+
+.chapter-card__body {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  padding: 1.1rem 1.1rem 0.6rem;
+}
+
+.chapter-card__no {
+  color: var(--color-gold);
+  font-size: 0.78rem;
+  letter-spacing: 0.12em;
+}
+
+.chapter-card h3 {
+  margin: 0.15rem 0 0.5rem;
+  font-size: 1.15rem;
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+}
+
+.chapter-card__theme {
+  font-size: 0.9rem;
+  letter-spacing: 0.06em;
+}
+
+.chapter-card__location {
+  margin-bottom: 0.75rem;
+  color: var(--text-secondary);
+  font-size: 0.82rem;
+  line-height: 1.6;
+}
+
+.chapter-card__text {
+  font-size: 0.9rem;
+  line-height: 1.7;
+}
+
+.chapter-card__text.en {
+  margin-top: 0.35rem;
+  color: var(--text-secondary);
+  font-size: 0.85rem;
+  font-style: italic;
+}
+
+.chapter-card__link {
+  margin-top: auto;
+  padding: 0.85rem 0 0.7rem;
+  color: var(--color-gold);
+  font-size: 0.85rem;
+  text-decoration: underline;
+  text-decoration-color: rgba(205, 166, 106, 0.4);
+  text-underline-offset: 0.2em;
+  scroll-margin-top: 6rem;
+  scroll-margin-bottom: 1.5rem;
+}
+
+.chapter-card__link::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+}
+
+/* 楽曲ページの章ナビ（章順のリスト。今の章はリンクにせず、次に進む章を目立たせる） */
+.chapter-nav__list {
+  list-style: none;
+  display: grid;
+  gap: 0.6rem;
+  margin: 0;
+  padding: 0;
+}
+
+.chapter-nav__row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0 1rem;
+  min-height: 44px;
+  padding: 0.65rem 1rem;
+  border: 1px solid var(--border-subtle);
+  border-radius: 10px;
+  color: var(--text-primary);
+  scroll-margin-top: 6rem;
+  scroll-margin-bottom: 1.5rem;
+}
+
+a.chapter-nav__row:hover,
+.chapter-nav__item--next .chapter-nav__row {
+  border-color: var(--color-gold);
+}
+
+.chapter-nav__item--current .chapter-nav__row {
+  background: var(--bg-elevated);
+  border-left: 4px solid var(--text-secondary);
+  padding-left: calc(1rem - 3px); /* 線が太い分だけ詰めて、文字の位置をほかの章とそろえる */
+}
+
+.chapter-nav__no {
+  min-width: 5.5rem;
+  color: var(--text-secondary);
+  font-size: 0.8rem;
+  letter-spacing: 0.06em;
+}
+
+.chapter-nav__title {
+  font-family: var(--font-heading);
+  font-size: 1.05rem;
+  overflow-wrap: anywhere;
+}
+
+.chapter-nav__theme {
+  color: var(--text-secondary);
+  font-size: 0.85rem;
+}
+
+.chapter-nav__state {
+  margin-left: auto;
+  color: var(--text-secondary);
+  font-size: 0.82rem;
+}
+
+.chapter-nav__item--next .chapter-nav__state {
+  color: var(--color-gold);
+}
+
+/* 見出しと同じく左寄せ（Home の section > p の中央寄せを打ち消す） */
+.chapter-nav > .chapter-nav__all {
+  max-width: none;
+  margin: 0.75rem 0 0;
+  text-align: left;
+}
+
+@media (max-width: 767px) {
+  .chapter-list {
+    grid-template-columns: minmax(0, 1fr);
+    max-width: 480px;
+    margin-left: auto;
+    margin-right: auto;
+  }
+
+  .chapter-nav__no,
+  .chapter-nav__title,
+  .chapter-nav__state {
+    width: 100%;
+    margin-left: 0;
+  }
+}
+
 @media (max-width: 600px) {
   .page-section .collection {
     margin-top: 2.5rem;
