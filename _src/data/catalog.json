@@ -240,7 +240,24 @@
     {
       "slug": "frozen-fire",
       "title": "Frozen Fire",
-      "genres": ["Trance"]
+      "genres": ["Trance"],
+      "lyrics": {
+        "initial": "en",
+        "versions": [
+          {
+            "key": "en",
+            "label": "英語（原詞）",
+            "lang": "en",
+            "text": "Frozen fire\nI can feel it come alive\nFrozen fire\nI’ll make my own light\n\nSilver shadows on the ground\nFalling snow without a sound\nEvery breath becomes a cloud\nIn the hush, my heart beats loud\n\nLet the cold winds rise\nLet the darkness fall\nI won’t wait for morning\nI’ll strike a spark myself\n\nFrozen fire\nI can feel it come alive\nFrom the spark beneath the ice\nI’ll make my own light\n\nFrozen fire\nLet it burn into the night\nI can feel it come alive\nI’ll make my own light\n\nNo more waiting for a sign\nI can make this moment mine\nEven if the stars go out\nI know where I’m going now\n\nWhen the world is standing still\nThere’s a fire no frost can kill\n\nFrozen fire\nI can feel it come alive\nFrom the spark beneath the ice\nI’ll make my own light\n\nFrozen fire\nLet it burn into the night\nI can feel it come alive\nI’ll make my own light"
+          },
+          {
+            "key": "ja",
+            "label": "日本語（訳詞）",
+            "lang": "ja",
+            "text": "凍てつく炎\nその炎が目覚めるのを感じる\n凍てつく炎\n私は自らの光を生み出す\n\n大地に落ちる銀色の影\n音もなく降り積もる雪\n吐く息は白い雲となり\n静寂の中、心の鼓動が響く\n\n冷たい風よ、吹き荒れろ\n暗闇よ、降りてこい\n私は夜明けを待ちはしない\n自らの手で火花を灯す\n\n凍てつく炎\nその炎が目覚めるのを感じる\n氷の下に眠る火花から\n私は自らの光を生み出す\n\n凍てつく炎\n夜を照らすように燃え上がれ\nその炎が目覚めるのを感じる\n私は自らの光を生み出す\n\nもう何かの合図を待つことはない\nこの瞬間を自分のものにする\nたとえ星々が消えたとしても\nもう進むべき道はわかっている\n\n世界が静かに立ち止まるとき\nどんな寒さにも消せない炎がある\n\n凍てつく炎\nその炎が目覚めるのを感じる\n氷の下に眠る火花から\n私は自らの光を生み出す\n\n凍てつく炎\n夜を照らすように燃え上がれ\nその炎が目覚めるのを感じる\n私は自らの光を生み出す"
+          }
+        ]
+      }
     }
   ],
   "recordings": [
