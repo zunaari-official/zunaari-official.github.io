@@ -236,6 +236,11 @@
       "slug": "morning-horizon",
       "title": "Morning Horizon",
       "genres": ["Trance"]
+    },
+    {
+      "slug": "frozen-fire",
+      "title": "Frozen Fire",
+      "genres": ["Trance"]
     }
   ],
   "recordings": [
@@ -516,6 +521,15 @@
       "work": "morning-horizon",
       "versionLabel": null,
       "displayArtist": "DJ Nova",
+      "durationMs": null,
+      "lyricsType": null,
+      "credits": []
+    },
+    {
+      "slug": "frozen-fire",
+      "work": "frozen-fire",
+      "versionLabel": null,
+      "displayArtist": "SORA",
       "durationMs": null,
       "lyricsType": null,
       "credits": []
@@ -807,6 +821,35 @@
   ],
   "videos": [
     {
+      "id": "FeJ7IWMXDCI",
+      "slug": "sora-frozen-fire",
+      "recording": "frozen-fire",
+      "kind": "official-music-video",
+      "published": "2026-12-26",
+      "title": "SORA – Frozen Fire",
+      "subtitle": "Uplifting Vocal Trance ・ Official Music Video",
+      "image": {
+        "base": "images/works/frozen-fire",
+        "widths": [
+          640,
+          960,
+          1280
+        ],
+        "src": 960,
+        "width": 960,
+        "height": 540,
+        "alt": "SORA – Frozen Fire サムネイル"
+      },
+      "description": {
+        "ja": "「Frozen Fire」は、静かな冬の情景から力強い高揚へと向かう、SORAのアップリフティング・ヴォーカル・トランスです。北海道・大雪山系の旭岳をモチーフにしたMVでは、雪原に立つSORAが、自らの内に宿る光を見いだします。希望、旅、そして覚醒へと続くWinter Trilogyの最終章です。",
+        "en": "“Frozen Fire” is an uplifting vocal trance track by SORA, rising from the stillness of winter into a powerful, euphoric climax. Inspired by Mount Asahidake in Hokkaido, Japan, the music video follows SORA as she discovers the light within herself. It is the final chapter of the Winter Trilogy, a journey from hope through travel to awakening."
+      },
+      "homeDescription": {
+        "ja": "北海道・旭岳の冬景色を舞台に、自らの光を見いだすSORA。希望と旅から覚醒へとつながる、冬三部作の最終章です。",
+        "en": "Against the winter landscape of Mount Asahidake, Hokkaido, SORA discovers the light within herself in the final chapter of the Winter Trilogy."
+      }
+    },
+    {
       "id": "Mp56aD1buQQ",
       "slug": "dj-nova-northern-lights",
       "recording": "northern-lights",
@@ -1010,7 +1053,7 @@
     }
   ],
   "home": {
-    "latestVideo": "Mp56aD1buQQ",
+    "latestVideo": "FeJ7IWMXDCI",
     "releases": [
       "between-signal-and-light",
       "first-light",
