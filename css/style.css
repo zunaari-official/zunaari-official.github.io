@@ -383,6 +383,38 @@ section > p.en {
   background: var(--bg-secondary);
 }
 
+/* 語の途中での改行と、最後の行に数文字だけ残る改行を防ぐ（未対応のブラウザでは通常の折り返し） */
+#concept > p {
+  text-wrap: balance;
+  word-break: auto-phrase;
+}
+
+/* 創作理念：本文より大きく、見出し（h2）よりは小さく見せる */
+#concept .concept-motto,
+#concept .concept-motto-ja {
+  font-family: var(--font-heading);
+}
+
+#concept .concept-motto {
+  margin-bottom: 0.5rem;
+  font-size: clamp(1.4rem, 3vw, 2.1rem);
+  font-weight: 600;
+  line-height: 1.35;
+  color: var(--text-primary);
+}
+
+#concept .concept-motto-ja {
+  margin-bottom: 2.25rem;
+  font-size: clamp(1.05rem, 2vw, 1.3rem);
+  letter-spacing: 0.08em;
+  color: var(--color-gold);
+}
+
+/* 日本語本文と英語本文の間を空ける */
+#concept .concept-en {
+  margin-top: 1.75rem;
+}
+
 /* ---------- ヒーロー ---------- */
 #hero {
   min-height: 100vh;
