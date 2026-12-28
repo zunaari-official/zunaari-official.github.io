@@ -283,6 +283,83 @@
     </div>
   </section>
 
+  <!-- 人気楽曲（順位は _src/data/popular-tracks.json。各行から楽曲ページへ進む） -->
+  <section id="popular-tracks" aria-labelledby="popular-tracks-heading">
+    <h2 id="popular-tracks-heading" class="reveal">Popular Tracks / 人気楽曲</h2>
+    <p class="reveal">最近よく聴かれている楽曲を楽しむ。</p>
+    <p class="en reveal" lang="en">Discover what our listeners are enjoying now.</p>
+
+    <div class="popular">
+      <!-- generated:home-popular-tracks（_build/build.mjs が _src/data/popular-tracks.json から生成。この間は直接編集しない） -->
+      <ol class="popular-list">
+        <li class="reveal">
+          <a class="popular-card" href="music/across-a-thousand-shores/">
+            <span class="popular-card__rank"><span aria-hidden="true">01</span><span class="visually-hidden">1位 / <span lang="en">No. 1</span></span></span>
+            <span class="popular-card__thumb"><img src="images/works/across-a-thousand-shores-640.webp" width="640" height="360" loading="lazy" decoding="async" alt=""></span>
+            <span class="popular-card__text">
+              <span class="popular-card__body">
+                <span class="popular-card__title">Across a Thousand Shores</span>
+                <span class="popular-card__meta">AIRI ・ Trance</span>
+              </span>
+            </span>
+          </a>
+        </li>
+        <li class="reveal">
+          <a class="popular-card" href="music/keep-the-light/">
+            <span class="popular-card__rank"><span aria-hidden="true">02</span><span class="visually-hidden">2位 / <span lang="en">No. 2</span></span></span>
+            <span class="popular-card__thumb"><img src="images/works/keep-the-light-640.webp" width="640" height="360" loading="lazy" decoding="async" alt=""></span>
+            <span class="popular-card__text">
+              <span class="popular-card__body">
+                <span class="popular-card__title">Keep the Light</span>
+                <span class="popular-card__meta">AIRI ・ Trance</span>
+              </span>
+            </span>
+          </a>
+        </li>
+        <li class="reveal">
+          <a class="popular-card" href="music/northern-lights/">
+            <span class="popular-card__rank"><span aria-hidden="true">03</span><span class="visually-hidden">3位 / <span lang="en">No. 3</span></span></span>
+            <span class="popular-card__thumb"><img src="images/works/northern-lights-640.webp" width="640" height="360" loading="lazy" decoding="async" alt=""></span>
+            <span class="popular-card__text">
+              <span class="popular-card__body">
+                <span class="popular-card__title">Northern Lights</span>
+                <span class="popular-card__meta">DJ Nova ・ Trance</span>
+              </span>
+            </span>
+          </a>
+        </li>
+        <li class="reveal">
+          <a class="popular-card" href="music/neon-run/">
+            <span class="popular-card__rank"><span aria-hidden="true">04</span><span class="visually-hidden">4位 / <span lang="en">No. 4</span></span></span>
+            <span class="popular-card__thumb"><img src="images/works/neon-run-640.webp" width="640" height="360" loading="lazy" decoding="async" alt=""></span>
+            <span class="popular-card__text">
+              <span class="popular-card__body">
+                <span class="popular-card__title">Neon Run</span>
+                <span class="popular-card__meta">SORA ・ Trance</span>
+              </span>
+            </span>
+          </a>
+        </li>
+        <li class="reveal">
+          <a class="popular-card" href="music/break-the-system/">
+            <span class="popular-card__rank"><span aria-hidden="true">05</span><span class="visually-hidden">5位 / <span lang="en">No. 5</span></span></span>
+            <span class="popular-card__thumb"><img src="images/works/break-the-system-640.webp" width="640" height="360" loading="lazy" decoding="async" alt=""></span>
+            <span class="popular-card__text">
+              <span class="popular-card__body">
+                <span class="popular-card__title">Break the System</span>
+                <span class="popular-card__meta">SORA ・ Drum &amp; Bass</span>
+              </span>
+            </span>
+          </a>
+        </li>
+      </ol>
+      <p class="popular__dates"><span>集計期間 / Period：<span class="popular__range"><time datetime="2026-11-30">2026.11.30</time> – <time datetime="2026-12-27">2026.12.27</time></span></span> <span>最終更新 / Last updated：<time datetime="2026-12-29">2026.12.29</time></span></p>
+      <!-- /generated:home-popular-tracks -->
+      <p class="popular__note">YouTubeでの直近28日間の視聴に基づく、公式サイト掲載楽曲のランキング<br><span class="en" lang="en">Based on YouTube views over the past 28 days, among tracks featured on this site.</span></p>
+      <p class="popular__library"><a href="music/">すべての楽曲を探す / Explore Music Library</a></p>
+    </div>
+  </section>
+
   <!-- 配信作品（音楽配信サービスで確認済みのリリース。名義は配信先の表記どおり） -->
   <section id="releases">
     <h2 class="reveal">Releases / 配信作品</h2>

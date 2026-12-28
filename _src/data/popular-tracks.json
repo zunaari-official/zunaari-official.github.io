@@ -1,0 +1,12 @@
+{
+  "schemaVersion": 1,
+  "period": { "start": "2026-11-30", "end": "2026-12-27" },
+  "updatedOn": "2026-12-29",
+  "entries": [
+    { "rank": 1, "work": "across-a-thousand-shores", "video": "2PR0Nn-exRs", "status": "initial" },
+    { "rank": 2, "work": "keep-the-light", "video": "mOMawILxz-U", "status": "initial" },
+    { "rank": 3, "work": "northern-lights", "video": "Mp56aD1buQQ", "status": "initial" },
+    { "rank": 4, "work": "neon-run", "video": "oEqs0bYfeS0", "status": "initial" },
+    { "rank": 5, "work": "break-the-system", "video": "uiJR_CL5mC0", "status": "initial" }
+  ]
+}

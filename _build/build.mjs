@@ -3,6 +3,7 @@
 //
 // 入力：_src/data/catalog.json（公開用データ。許可した項目だけを持つ）
 //       _src/data/collections.json（音楽特集。楽曲・配信作品は catalog の slug で参照し、重複登録しない。ファイルがなければ特集ページを作らない）
+//       _src/data/popular-tracks.json（Home の人気楽曲。承認済みの最新の順位だけ。曲名・名義・画像は catalog から取る）
 //       _src/build.config.json（生成するページの範囲・試作モード）
 // 出力：index.html の生成範囲（目印コメントの間）、music/、releases/、collections/ 以下の各ページ、
 //       404.html、sitemap.xml、robots.txt
@@ -10,7 +11,7 @@
 // 使い方：
 //   node _build/build.mjs            検査してから生成（書き込み）
 //   node _build/build.mjs --check    生成結果とファイルが一致するかだけを確認（書き込まない）
-//   node _build/build.mjs --data <file> --collections <file> --config <file> --root <dir>   入力・出力先の差し替え（テスト用）
+//   node _build/build.mjs --data <file> --collections <file> --popular <file> --config <file> --root <dir>   入力・出力先の差し替え（テスト用）
 //   node _build/build.mjs --forbidden <ファイル>   公開してはいけない語の一覧（公開リポジトリ外で管理）でもデータを検査する
 //   node _build/build.mjs --root <作業コピー> --production   本番用の出力（noindex を外し、sitemap に全ページを載せる）。
 //                                    リポジトリを誤って本番用に書き換えないよう、--root で作業コピーを指定したときだけ使える
@@ -29,6 +30,7 @@ const opt = (name, fallback) => {
 const ROOT = resolve(opt('--root', join(dirname(fileURLToPath(import.meta.url)), '..')));
 const DATA = resolve(opt('--data', join(ROOT, '_src/data/catalog.json')));
 const COLLECTIONS = resolve(opt('--collections', join(ROOT, '_src/data/collections.json')));
+const POPULAR = resolve(opt('--popular', join(ROOT, '_src/data/popular-tracks.json')));
 const CONFIG = resolve(opt('--config', join(ROOT, '_src/build.config.json')));
 const CHECK = args.includes('--check');
 const PRODUCTION = args.includes('--production');
@@ -44,6 +46,8 @@ const catalog = JSON.parse(readFileSync(DATA, 'utf8'));
 const config = JSON.parse(readFileSync(CONFIG, 'utf8'));
 // 音楽特集（任意）。ファイルがなければ特集ページ・特集へのリンクは作らない
 const collectionsData = existsSync(COLLECTIONS) ? JSON.parse(readFileSync(COLLECTIONS, 'utf8')) : null;
+// 人気楽曲。Home の欄だけが消える事故を防ぐため、ファイルがなければエラーにする
+const popularData = existsSync(POPULAR) ? JSON.parse(readFileSync(POPULAR, 'utf8')) : null;
 // 試作モード：全ページに noindex を付け、sitemap には Home だけを載せる
 const PREVIEW = PRODUCTION ? false : config.preview === true;
 // SNS 共有時の画像：cover＝ジャケット（YouTubeのみの楽曲は動画画像）、common＝全ページでサイト共通画像（images/ogp.jpg）
@@ -77,6 +81,10 @@ const ALLOWED = {
   chapter: ['theme', 'location', 'description'],
   mix: ['id', 'title', 'artist', 'subtitle', 'published', 'durationSec'],
   collectionLibrary: ['series', 'genre'],
+  // 人気楽曲：順位・作品・動画ID・変動だけ。集計の数値や内部の記録は持たない
+  popular: ['schemaVersion', 'period', 'updatedOn', 'entries'],
+  popularPeriod: ['start', 'end'],
+  popularEntry: ['rank', 'work', 'video', 'status', 'delta'],
 };
 const ENUM = {
   artistKind: ['project', 'character', 'collaborator', 'unit'],
@@ -86,6 +94,7 @@ const ENUM = {
   role: ['vocal', 'dj', 'instrumental'],
   // official-music-video = 公式MV（「MVを見る」）、audio = 配信版と同じ音源と確認済みの動画（「YouTubeで聴く」）、
   // video = 公式チャンネルの楽曲動画（MVとは表示しない。「YouTubeで見る」）、null = 未分類（ページには出さない）
+  popularStatus: ['initial', 'up', 'down', 'same', 'new', 're-entry'],
   videoKind: ['official-music-video', 'audio', 'video', null],
 };
 // 歌詞の切り替えは CSS（css/pages.css の nth-of-type）で行うため、版の数は CSS が対応する数まで
@@ -413,6 +422,61 @@ if (collectionsData) {
   }
 }
 
+// 人気楽曲の検査。実在する日付だけを通し、「今日」は日本時間で判定する
+const POPULAR_SIZE = 5, POPULAR_DAYS = 28;
+const DAY_MS = 86400000;
+function strictDate(s, where) {
+  const ms = typeof s === 'string' && DATE.test(s) ? Date.parse(s + 'T00:00:00Z') : NaN;
+  if (Number.isNaN(ms) || new Date(ms).toISOString().slice(0, 10) !== s) { err(`${where}: 実在する日付（YYYY-MM-DD）ではない（${s}）`); return null; }
+  if (s > new Date(Date.now() + 9 * 3600000).toISOString().slice(0, 10)) err(`${where}: 未来の日付（${s}）は公開データに入れない`);
+  return ms;
+}
+if (!popularData || typeof popularData !== 'object' || Array.isArray(popularData)) err('popular-tracks: データファイルがない、またはオブジェクトではない');
+else {
+  const p = popularData;
+  keysOnly(p, ALLOWED.popular, 'popular-tracks');
+  walkStrings(p, 'popular-tracks');
+  if (p.schemaVersion !== 1) err(`popular-tracks.schemaVersion が 1 ではない（${p.schemaVersion}）`);
+  keysOnly(p.period, ALLOWED.popularPeriod, 'popular-tracks.period');
+  const start = strictDate(p.period?.start, 'popular-tracks.period.start');
+  const end = strictDate(p.period?.end, 'popular-tracks.period.end');
+  const updated = strictDate(p.updatedOn, 'popular-tracks.updatedOn');
+  if (start !== null && end !== null && (end - start) / DAY_MS + 1 !== POPULAR_DAYS) err(`popular-tracks.period: 両端を含めて ${POPULAR_DAYS} 日間にする（${(end - start) / DAY_MS + 1} 日）`);
+  if (end !== null && updated !== null && updated < end) err('popular-tracks.updatedOn: 集計期間の終了日より前');
+  if (!Array.isArray(p.entries) || p.entries.length !== POPULAR_SIZE) err(`popular-tracks.entries: ${POPULAR_SIZE} 件の配列`);
+  else {
+    const seen = new Set(), previous = new Set();
+    p.entries.forEach((e, i) => {
+      const at = `popular-tracks.entries[${i}]`;
+      keysOnly(e, ALLOWED.popularEntry, at);
+      if (e?.rank !== i + 1) err(`${at}.rank: 1 から順に並べる（${e?.rank}）`);
+      if (!works.has(e?.work)) err(`${at}.work: ${e?.work} が存在しない`);
+      else if (!musicPages.has(e.work)) err(`${at}.work: ${e.work} は生成する楽曲ページにない`);
+      if (seen.has(e?.work)) err(`${at}.work: ${e.work} が重複`);
+      seen.add(e?.work);
+      const v = [...videos.values()].find((x) => x.id === e?.video);
+      if (!v || !v.kind) err(`${at}.video: ${e?.video} は公開中の動画にない`);
+      else {
+        if (recordings.get(v.recording)?.work !== e.work) err(`${at}.video: ${e.video} は ${e.work} の動画ではない`);
+        if (v.published > p.period?.end) err(`${at}.video: 集計期間の終了日より後に公開された動画`);
+      }
+      if (!ENUM.popularStatus.includes(e?.status)) { err(`${at}.status が不正（${e?.status}）`); return; }
+      const moved = e.status === 'up' || e.status === 'down';
+      if (!moved && Object.hasOwn(e, 'delta')) err(`${at}.delta: up・down のときだけ指定する`);
+      if (moved && !(Number.isInteger(e.delta) && (e.status === 'up' ? e.delta > 0 : e.delta < 0))) { err(`${at}.delta: up は正、down は負の整数（${e.delta}）`); return; }
+      // 変動から逆算した前回の順位は、1〜5位に収まり、互いに重ならない
+      if (moved || e.status === 'same') {
+        const prev = e.rank + (moved ? e.delta : 0);
+        if (!(prev >= 1 && prev <= POPULAR_SIZE)) err(`${at}: 前回の順位が範囲外（${prev}）`);
+        else if (previous.has(prev)) err(`${at}: 前回の順位（${prev}）がほかの曲と重なる`);
+        previous.add(prev);
+      }
+    });
+    const first = p.entries.filter((e) => e?.status === 'initial').length;
+    if (first && first !== POPULAR_SIZE) err('popular-tracks.entries: initial は初回だけ（全件そろえる）');
+  }
+}
+
 if (errors.length) {
   console.error(`検査エラー ${errors.length} 件。ファイルは書き込んでいません。`);
   for (const e of errors) console.error('  - ' + e);
@@ -579,6 +643,58 @@ function homeReleases(slugs) {
       return releaseCard(rel, { coverHref: rel.links.spotify, coverLabel: 'をSpotifyで聴く', pathPrefix: '' });
     }),
     `    </ol>`,
+  ];
+}
+
+// 人気楽曲：1行が1つのリンク。画像は動画のサムネイル、なければジャケット、どちらもなければ共通の代替表示（飾りなので読み上げない）
+function popularThumb(v, work) {
+  const img = v.image ?? coverOf(work.slug);
+  if (!img) return '            <span class="popular-card__thumb popular-card__thumb--none" aria-hidden="true">zunaari music</span>';
+  const w = Math.min(...img.widths);
+  return `            <span class="popular-card__thumb${img.square ? ' popular-card__thumb--cover' : ''}"><img src="${img.base}-${w}.webp" width="${w}" height="${img.square ? w : Math.round((w * img.height) / img.width)}" loading="lazy" decoding="async" alt=""></span>`;
+}
+// 前回からの変動。記号だけに頼らず、読み上げ用に日英の意味を添える。初回は何も出さない
+function popularChange({ status, delta }) {
+  if (status === 'initial') return [];
+  const n = Math.abs(delta);
+  const [mark, ja, en] = {
+    up: [`▲ ${n}`, `前回から${n}つ上昇`, `Up ${n}`],
+    down: [`▼ ${n}`, `前回から${n}つ下降`, `Down ${n}`],
+    same: ['－', '前回と同じ順位', 'No change'],
+    new: ['NEW', 'ランキング初登場', 'New to the ranking'],
+    're-entry': ['RE-ENTRY', 'ランキング再登場', 'Back in the ranking'],
+  }[status];
+  return [`              <span class="popular-card__change popular-card__change--${status}"><span aria-hidden="true">${mark}</span><span class="visually-hidden">${ja} / <span lang="en">${en}</span></span></span>`];
+}
+function homePopular({ period, updatedOn, entries }) {
+  const date = (d) => `<time datetime="${d}">${dots(d)}</time>`;
+  const has = (s) => entries.some((e) => e.status === s);
+  const legend = [...(has('new') ? ['NEW：ランキング初登場 / New to the ranking'] : []), ...(has('re-entry') ? ['RE-ENTRY：ランキング再登場 / Back in the ranking'] : [])];
+  return [
+    '      <ol class="popular-list">',
+    ...entries.flatMap((e) => {
+      const work = works.get(e.work);
+      const v = [...videos.values()].find((x) => x.id === e.video);
+      const meta = [recordings.get(v.recording).displayArtist, ...(work.genres || [])];
+      return [
+        '        <li class="reveal">',
+        `          <a class="popular-card" href="music/${work.slug}/">`,
+        `            <span class="popular-card__rank"><span aria-hidden="true">${String(e.rank).padStart(2, '0')}</span><span class="visually-hidden">${e.rank}位 / <span lang="en">No. ${e.rank}</span></span></span>`,
+        popularThumb(v, work),
+        '            <span class="popular-card__text">',
+        '              <span class="popular-card__body">',
+        `                <span class="popular-card__title">${esc(work.title)}</span>`,
+        `                <span class="popular-card__meta">${meta.map(esc).join(' ・ ')}</span>`,
+        '              </span>',
+        ...popularChange(e),
+        '            </span>',
+        '          </a>',
+        '        </li>',
+      ];
+    }),
+    '      </ol>',
+    ...(legend.length ? [`      <p class="popular__legend">${legend.join('<br>')}</p>`] : []),
+    `      <p class="popular__dates"><span>集計期間 / Period：<span class="popular__range">${date(period.start)} – ${date(period.end)}</span></span> <span>最終更新 / Last updated：${date(updatedOn)}</span></p>`,
   ];
 }
 
@@ -1311,6 +1427,7 @@ const outputs = new Map();
   let html = readFileSync(path, 'utf8').replace(/\r\n/g, '\n');
   html = replaceRegion(html, 'home-latest', [...homeLatest(latest), ...homeMoreVideos(moreVideos(latest))]);
   html = replaceRegion(html, 'home-releases', homeReleases(homeReleaseSlugs));
+  html = replaceRegion(html, 'home-popular-tracks', homePopular(popularData));
   html = replaceRegion(html, 'site-nav', navItems({ home: true }));
   // Home の手書き部分（Works の紹介など）から楽曲一覧の絞り込みへ移るリンクは、データにある値だけを指す
   for (const m of html.matchAll(/href="music\/\?(genre|series)=([^"&]+)"/g)) {

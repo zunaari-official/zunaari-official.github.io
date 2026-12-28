@@ -1065,6 +1065,282 @@ section > p.release-more {
   margin-top: 1rem;
 }
 
+/* ---------- 人気楽曲（Start here の下。1行が1つのリンク） ---------- */
+#popular-tracks {
+  background: var(--bg-secondary);
+}
+
+/* 狭い画面で「人気楽曲」の途中で改行しない */
+#popular-tracks > h2 {
+  word-break: keep-all;
+}
+
+.popular {
+  max-width: 820px;
+  margin: 2.5rem auto 0;
+}
+
+.popular-list {
+  display: grid;
+  gap: 0.75rem;
+  list-style: none;
+}
+
+.popular-card {
+  position: relative; /* 読み上げ用に隠した文字を行の中に置く */
+  display: flex;
+  align-items: center;
+  gap: 1.25rem;
+  padding: 0.75rem 1.25rem 0.75rem 1rem;
+  background: var(--bg-elevated);
+  border: 1px solid var(--border-subtle);
+  border-radius: 12px;
+  color: var(--text-primary);
+  transition: border-color 0.35s ease, box-shadow 0.35s ease;
+}
+
+.popular-card::after {
+  content: "→";
+  flex: 0 0 auto;
+  color: var(--color-gold);
+  font-size: 1.1rem;
+}
+
+.popular-card:hover {
+  border-color: rgba(205, 166, 106, 0.4);
+  box-shadow: 0 0 24px var(--glow-gold);
+}
+
+/* キーボードで移動したとき、固定ヘッダーの下に隠れないようにする */
+.popular-card,
+.popular__library a {
+  scroll-margin-top: 6rem;
+  scroll-margin-bottom: 1.5rem;
+}
+
+.popular-card:focus-visible,
+.popular__library a:focus-visible {
+  outline: 2px solid var(--color-gold);
+  outline-offset: 3px;
+}
+
+.popular-card__rank {
+  flex: 0 0 2.25rem;
+  font-family: var(--font-heading);
+  font-size: 1.5rem;
+  font-variant-numeric: lining-nums;
+  line-height: 1;
+  text-align: center;
+  color: var(--text-secondary);
+}
+
+/* 1位だけ控えめにゴールドで示す */
+.popular-list > li:first-child .popular-card {
+  border-color: rgba(205, 166, 106, 0.45);
+}
+
+.popular-list > li:first-child .popular-card__rank {
+  color: var(--color-gold);
+}
+
+.popular-card__thumb {
+  flex: 0 0 144px;
+  width: 144px;
+  aspect-ratio: 16 / 9;
+  overflow: hidden;
+  border-radius: 8px;
+  background: var(--bg-primary);
+}
+
+.popular-card__thumb img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+/* ジャケット（正方形）は切り取らずに全体を見せる */
+.popular-card__thumb--cover img {
+  object-fit: contain;
+}
+
+/* 画像のない楽曲の共通表示 */
+.popular-card__thumb--none {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid var(--border-subtle);
+  background: linear-gradient(135deg, var(--bg-primary), var(--bg-elevated));
+  color: var(--color-gold);
+  font-family: var(--font-heading);
+  font-size: 0.8rem;
+}
+
+.popular-card__text {
+  display: flex;
+  flex: 1 1 0;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  min-width: 0;
+}
+
+.popular-card__body {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.popular-card__title {
+  font-family: var(--font-heading);
+  font-weight: 600;
+  font-size: 1.15rem;
+  line-height: 1.35;
+  overflow-wrap: anywhere;
+}
+
+.popular-card__meta {
+  margin-top: 0.2rem;
+  color: var(--text-secondary);
+  font-size: 0.82rem;
+  overflow-wrap: anywhere;
+}
+
+/* 前回からの変動：色だけでなく記号・文字で区別する */
+.popular-card__change {
+  flex: 0 0 auto;
+  color: var(--text-secondary);
+  font-size: 0.85rem;
+  font-weight: 600;
+  line-height: 1.4;
+  white-space: nowrap;
+}
+
+.popular-card__change--up {
+  color: var(--color-gold);
+}
+
+.popular-card__change--new,
+.popular-card__change--re-entry {
+  padding: 0.1rem 0.55rem;
+  border: 1px solid currentColor;
+  border-radius: 999px;
+  color: var(--color-gold);
+  font-size: 0.75rem;
+  letter-spacing: 0.06em;
+}
+
+.popular__legend,
+.popular__dates,
+.popular__note {
+  margin-top: 1rem;
+  text-align: center;
+  color: var(--text-secondary);
+  font-size: 0.82rem;
+}
+
+.popular__dates > span {
+  display: inline-block;
+  margin: 0 0.6rem;
+}
+
+.popular__range {
+  white-space: nowrap;
+}
+
+.popular__note {
+  margin-top: 0.5rem;
+}
+
+.popular__note .en {
+  color: var(--text-en);
+  font-style: italic;
+}
+
+.popular__library {
+  margin-top: 0.75rem;
+  text-align: center;
+}
+
+/* 直前の Start here に同じ行き先のボタンがあるため、ここは控えめなテキストリンク（高さ44px以上） */
+.popular__library a {
+  display: inline-block;
+  padding: 0.7rem 0;
+  color: var(--color-gold);
+  font-size: 0.85rem;
+  text-decoration: underline;
+  text-decoration-color: rgba(205, 166, 106, 0.4);
+  text-underline-offset: 0.2em;
+}
+
+.popular__library a:hover,
+.popular__library a:focus-visible {
+  text-decoration-color: var(--color-gold);
+}
+
+/* スマートフォン：変動は名義の下に置き、曲名の幅を確保する */
+@media (max-width: 600px) {
+  .popular {
+    margin-top: 1.75rem;
+  }
+
+  .popular-list {
+    gap: 0.6rem;
+  }
+
+  .popular-card {
+    gap: 0.7rem;
+    padding: 0.7rem 0.75rem 0.7rem 0.6rem;
+    border-radius: 10px;
+  }
+
+  .popular-card__rank {
+    flex-basis: 1.6rem;
+    font-size: 1.2rem;
+  }
+
+  .popular-card__thumb {
+    flex-basis: 104px;
+    width: 104px;
+    border-radius: 6px;
+  }
+
+  .popular-card__thumb--none {
+    font-size: 0.75rem;
+  }
+
+  .popular-card__text {
+    flex-direction: column;
+    align-items: flex-start;
+    justify-content: center;
+    gap: 0.3rem;
+  }
+
+  .popular-card__title {
+    font-size: 1rem;
+  }
+
+  .popular-card__meta {
+    font-size: 0.8rem;
+  }
+}
+
+/* 幅の狭いスマートフォン：矢印を省き、名義とジャンルが1行に収まる幅を確保する */
+@media (max-width: 360px) {
+  .popular-card {
+    gap: 0.55rem;
+  }
+
+  .popular-card::after {
+    content: none;
+  }
+
+  .popular-card__thumb {
+    flex-basis: 96px;
+    width: 96px;
+  }
+}
+
 /* キャラクターカードから、その名義の楽曲一覧へ
    カードを縦の flex にしてボタンを下端にそろえる（説明文の長さが違っても3人のボタンの位置が並ぶ） */
 .character-card {
