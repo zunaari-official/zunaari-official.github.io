@@ -82,6 +82,51 @@
             "en": "In a frozen world, SORA awakens the fire within and creates her own light."
           }
         }
+      },
+      "relatedCollection": {
+        "slug": "beyond-the-winter-light",
+        "label": { "ja": "三部作の3曲を収めた冬のメドレー", "en": "Explore Beyond the Winter Light" }
+      }
+    },
+    {
+      "slug": "beyond-the-winter-light",
+      "title": "Beyond the Winter Light",
+      "description": {
+        "ja": "AIRI、SORA、DJ Novaの3人による、冬のトランスメドレー。冬の静寂から希望、旅、覚醒を経て、新たな夜明けへ。DJ Novaの「First Light Beyond Winter」を含む全7曲を、約31分の音楽の旅としてつなぎます。",
+        "en": "A winter trance medley by AIRI, SORA and DJ Nova. From the silence of winter through hope, journey and awakening, it leads to a new dawn. Seven tracks, including DJ Nova's “First Light Beyond Winter,” form one musical journey of about 31 minutes."
+      },
+      "homeLabel": { "ja": "年末特別メドレー", "en": "Year-End Special Medley" },
+      "homeDescription": {
+        "ja": "AIRI、SORA、DJ Novaの3人が贈る、年末特別トランスメドレー。冬の静寂からオーロラの旅を経て、新しい夜明けへ向かう全7曲・約31分です。",
+        "en": "A special year-end trance medley from AIRI, SORA and DJ Nova. Seven tracks in about 31 minutes, from the silence of winter through shimmering auroras to a new dawn."
+      },
+      "mixes": [
+        {
+          "id": "JSxIBe3cZDI",
+          "title": "Beyond the Winter Light",
+          "artist": "AIRI, SORA & DJ Nova",
+          "subtitle": "Winter Trance Journey",
+          "published": "2026-12-30",
+          "durationSec": 1876,
+          "image": {
+            "base": "images/works/beyond-the-winter-light",
+            "widths": [640, 960, 1280],
+            "src": 960,
+            "width": 960,
+            "height": 540,
+            "alt": "Beyond the Winter Light サムネイル"
+          }
+        }
+      ],
+      "works": ["keep-the-light", "northern-lights", "frozen-fire", "ascension-at-dawn"],
+      "worksHeading": { "ja": "メドレーの収録曲から", "en": "Tracks from the medley" },
+      "worksNote": {
+        "ja": "全7曲のうち、楽曲ページのある4曲です。すべての曲目はYouTubeの説明欄でご覧いただけます。",
+        "en": "Four of the seven tracks have their own pages here. See the YouTube description for the full tracklist."
+      },
+      "relatedCollection": {
+        "slug": "winter-trilogy",
+        "label": { "ja": "冬三部作を楽しむ", "en": "Explore Winter Trilogy" }
       }
     }
   ]

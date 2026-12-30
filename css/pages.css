@@ -833,6 +833,41 @@ section > p.library-empty {
   margin: 0;
 }
 
+/* 画像付きの長尺ミックス：左に画像、右に札と文字（600px以下は縦に並べる） */
+.collection__mixes .start-mix--image {
+  display: grid;
+  grid-template-columns: 360px minmax(0, 1fr);
+  grid-template-rows: auto auto;
+  align-content: center;
+  gap: 0.75rem 1.5rem;
+}
+
+.start-mix--image .start-mix__img {
+  grid-row: 1 / 3;
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 16 / 9;
+  object-fit: cover;
+  border-radius: 8px;
+}
+
+.start-mix--image .start-mix__badge {
+  align-self: end;
+  justify-self: start;
+}
+
+.start-mix--image .start-mix__body {
+  align-self: start;
+}
+
+/* ほかの特集へのリンク */
+.page-section .collection > .collection__related {
+  max-width: none;
+  margin: 1.5rem 0 0;
+  text-align: center;
+}
+
 /* 配信作品のカード（配信作品一覧と同じカード。見出しにそろえて左寄せ、幅は一覧の1枚分） */
 .collection__releases {
   grid-template-columns: repeat(auto-fill, minmax(0, 240px));
@@ -1086,5 +1121,40 @@ a.chapter-nav__row:hover,
     text-align: center;
     padding: 0.8rem 0.75rem;
     letter-spacing: 0.04em;
+  }
+}
+
+/* 画像付きの長尺ミックス（スマートフォン）：画像を上、札は1行、行き先の文字も表示する */
+@media (max-width: 600px) {
+  .collection__mixes .start-mix--image {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: none;
+    padding: 0.9rem;
+  }
+
+  .start-mix--image .start-mix__img {
+    grid-row: auto;
+  }
+
+  .start-mix--image .start-mix__badge {
+    flex-direction: row;
+    gap: 0.5rem;
+    width: auto;
+    height: auto;
+    padding: 0.35rem 0.9rem;
+    border-radius: 999px;
+  }
+
+  .start-mix--image::after {
+    display: none;
+  }
+
+  .start-mix--image .start-card__dest {
+    position: static;
+    width: auto;
+    height: auto;
+    margin: 0.6rem 0 0;
+    overflow: visible;
+    clip: auto;
   }
 }

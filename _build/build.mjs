@@ -71,15 +71,19 @@ const ALLOWED = {
   track: ['disc', 'no', 'recording', 'links'],
   // homeDescription：Home の Latest だけに出す短い紹介文 {ja, en}（任意）。楽曲ページの MV 欄は常に description の全文
   video: ['id', 'slug', 'recording', 'kind', 'published', 'title', 'subtitle', 'image', 'description', 'homeDescription'],
-  home: ['latestVideo', 'releases'],
+  // featuredCollection：Home の Latest の直下で紹介する特集の slug（任意。外すとカードだけが消え、特集は残る）
+  home: ['latestVideo', 'featuredCollection', 'releases'],
   config: ['preview', 'pages', 'ogImage', 'related'],
   related: ['music', 'manual'],
   // 音楽特集：works・releases は catalog の slug、mixes は catalog にない長尺動画（公開済み・公式チャンネル）だけ
   collectionsTop: ['schemaVersion', 'collections'],
-  collection: ['slug', 'title', 'description', 'mixes', 'works', 'worksNote', 'releases', 'releasesNote', 'library', 'chapters'],
+  // worksHeading は楽曲欄の見出し、relatedCollection は特集どうしの相互リンク、homeLabel・homeDescription は Home の紹介カード用（いずれも任意）
+  collection: ['slug', 'title', 'description', 'homeLabel', 'homeDescription', 'mixes', 'works', 'worksHeading', 'worksNote', 'releases', 'releasesNote', 'library', 'chapters', 'relatedCollection'],
+  relatedCollection: ['slug', 'label'],
   // 章立ての特集（任意）：works の slug をキーに、章ごとのテーマ・舞台・紹介文を持つ。章の順番は works の順（ここには順番を書かない）
   chapter: ['theme', 'location', 'description'],
-  mix: ['id', 'title', 'artist', 'subtitle', 'published', 'durationSec'],
+  mix: ['id', 'title', 'artist', 'subtitle', 'published', 'durationSec', 'image'],
+  mixImage: ['base', 'widths', 'src', 'width', 'height', 'alt'],
   collectionLibrary: ['series', 'genre'],
   // 人気楽曲：順位・作品・動画ID・変動だけ。集計の数値や内部の記録は持たない
   popular: ['schemaVersion', 'period', 'updatedOn', 'entries'],
@@ -369,9 +373,13 @@ if (collectionsData) {
       bilingual(c?.description, `${at}.description`, true);
       bilingual(c?.worksNote, `${at}.worksNote`, false);
       bilingual(c?.releasesNote, `${at}.releasesNote`, false);
+      bilingual(c?.worksHeading, `${at}.worksHeading`, false);
+      bilingual(c?.homeLabel, `${at}.homeLabel`, false);
+      bilingual(c?.homeDescription, `${at}.homeDescription`, false);
       slugList(c?.works, `${at}.works`, (s) => musicPages.has(s), '楽曲');
       slugList(c?.releases, `${at}.releases`, (s) => releasePages.has(s), '配信作品');
       if (c?.worksNote && !c.works) err(`${at}.worksNote: works と一緒に指定`);
+      if (c?.worksHeading && (!c.works || c.chapters)) err(`${at}.worksHeading: works と一緒に指定（章立ての特集では使わない）`);
       if (c?.releasesNote && !c.releases) err(`${at}.releasesNote: releases と一緒に指定`);
       if (c?.mixes !== undefined) {
         if (!Array.isArray(c.mixes) || !c.mixes.length) err(`${at}.mixes: 1件以上の配列（なければ項目ごと省く）`);
@@ -386,6 +394,18 @@ if (collectionsData) {
           if (m?.subtitle !== undefined && (typeof m.subtitle !== 'string' || !m.subtitle.trim())) err(`${mt}.subtitle: 空にしない（なければ項目ごと省く）`);
           validDate(m?.published, mt);
           if (!(Number.isInteger(m?.durationSec) && m.durationSec > 0)) err(`${mt}.durationSec: 正の整数（秒）`);
+          if (m?.image !== undefined) {
+            const g = m.image, gt = `${mt}.image`;
+            keysOnly(g, ALLOWED.mixImage, gt);
+            if (typeof g?.base !== 'string' || !/^images\/[a-z0-9/-]+$/.test(g.base)) err(`${gt}.base: images/ から始まる場所`);
+            else if (!Array.isArray(g.widths) || !g.widths.length || !g.widths.every((x) => Number.isInteger(x) && x > 0)) err(`${gt}.widths: 1件以上の幅の配列`);
+            else {
+              for (const x of g.widths) if (!fileExists(`${g.base}-${x}.webp`)) err(`${gt}: 画像がない（${g.base}-${x}.webp）`);
+              if (!g.widths.includes(g.src)) err(`${gt}.src: widths のいずれか`);
+            }
+            for (const k of ['width', 'height']) if (!(Number.isInteger(g?.[k]) && g[k] > 0)) err(`${gt}.${k}: 正の整数`);
+            if (typeof g?.alt !== 'string' || !g.alt.trim()) err(`${gt}.alt: 代替テキストが必要`);
+          }
         });
       }
       if (c?.library !== undefined) {
@@ -419,7 +439,23 @@ if (collectionsData) {
       if (!c?.mixes && !c?.works && !c?.releases) err(`${at}: mixes・works・releases のどれもない（空の特集は出さない）`);
       collections.push(c);
     });
+    // 特集どうしのリンクは、実在する別の特集を指し、相手からも戻れること
+    for (const c of collections) if (c?.relatedCollection !== undefined) {
+      const rt = `collections（${c.slug}）.relatedCollection`, r = c.relatedCollection;
+      keysOnly(r, ALLOWED.relatedCollection, rt);
+      bilingual(r?.label, `${rt}.label`, true);
+      const target = collections.find((x) => x?.slug === r?.slug);
+      if (!target) err(`${rt}.slug: ${r?.slug} に当たる特集がない`);
+      else if (target === c) err(`${rt}.slug: 自分自身は指定できない`);
+      else if (target.relatedCollection?.slug !== c.slug) err(`${rt}.slug: ${target.slug} から ${c.slug} へ戻るリンクがない（相互に指定）`);
+    }
   }
+}
+// Home で紹介する特集：画像付きの長尺ミックスと、Home 用のラベル・紹介文がそろっていること
+const featured = collections.find((c) => c?.slug === catalog.home.featuredCollection);
+if (catalog.home.featuredCollection !== undefined) {
+  if (!featured) err(`home.featuredCollection: ${catalog.home.featuredCollection} に当たる特集がない`);
+  else if (!featured.mixes?.[0]?.image || !featured.homeLabel || !featured.homeDescription) err(`home.featuredCollection（${featured.slug}）: 画像付きの mixes と homeLabel・homeDescription が必要`);
 }
 
 // 人気楽曲の検査。実在する日付だけを通し、「今日」は日本時間で判定する
@@ -566,6 +602,28 @@ function homeLatest(v) {
     ] : [`        <a href="https://youtu.be/${v.id}" class="button" ${ext}>YouTubeで見る / Watch on YouTube</a>`]),
     `      </div>`,
     `    </article>`,
+  ];
+}
+
+// Latest のカードの直下に出す特集の紹介（小さめのカード。home.featuredCollection を外すと何も出さない）
+function homeFeatured(c) {
+  if (!c) return [];
+  const m = c.mixes[0], img = m.image;
+  return [
+    `    <article class="special-card reveal" id="special-${c.slug}">`,
+    `      <img class="special-card__media" src="${img.base}-${img.src}.webp" srcset="${img.widths.map((w) => `${img.base}-${w}.webp ${w}w`).join(', ')}" sizes="(max-width: 600px) calc(100vw - 74px), 320px" width="${img.width}" height="${img.height}" loading="lazy" decoding="async" alt="${esc(img.alt)}">`,
+    '      <div class="special-card__body">',
+    `        <p class="special-card__label">${esc(c.homeLabel.ja)} / ${esc(c.homeLabel.en)}</p>`,
+    `        <h3>${esc(c.title)}</h3>`,
+    `        <p class="special-card__meta">${esc(m.artist)} ・ <time datetime="${isoSeconds(m.durationSec)}">${longDuration(m.durationSec)}</time></p>`,
+    `        <p>${esc(c.homeDescription.ja)}</p>`,
+    `        <p class="en">${esc(c.homeDescription.en)}</p>`,
+    '        <p class="special-card__links">',
+    `          <a href="collections/#${c.slug}" class="button">特集を見る / View collection</a>`,
+    `          <a href="https://youtu.be/${m.id}" class="button" ${ext}>YouTubeで見る / Watch on YouTube</a>`,
+    '        </p>',
+    '      </div>',
+    '    </article>',
   ];
 }
 
@@ -1321,7 +1379,8 @@ function collectionSection(c) {
       '      <ul class="collection__mixes">',
       ...c.mixes.flatMap((m) => [
         '        <li>',
-        `          <a class="start-mix" href="https://youtu.be/${m.id}" ${ext}>`,
+        `          <a class="start-mix${m.image ? ' start-mix--image' : ''}" href="https://youtu.be/${m.id}" ${ext}>`,
+        ...(m.image ? [`            <img class="start-mix__img" src="/${m.image.base}-${m.image.src}.webp" srcset="${m.image.widths.map((w) => `/${m.image.base}-${w}.webp ${w}w`).join(', ')}" sizes="(max-width: 600px) calc(100vw - 4rem), 360px" width="${m.image.width}" height="${m.image.height}" loading="lazy" decoding="async" alt="${esc(m.image.alt)}">`] : []),
         `            <span class="start-mix__badge"><span class="start-mix__source">YouTube</span><span class="start-mix__sep"> ・ </span><time class="start-mix__length" datetime="${isoSeconds(m.durationSec)}">${longDuration(m.durationSec)}</time></span>`,
         '            <span class="start-mix__body">',
         `              <span class="start-card__artist">${esc(m.artist)}</span>`,
@@ -1336,7 +1395,7 @@ function collectionSection(c) {
       '      </ul>',
     ] : []),
     ...(c.chapters ? chapterCards(c) : c.works ? [
-      sub('works', 'おすすめの楽曲', 'Recommended tracks'),
+      sub('works', esc(c.worksHeading?.ja ?? 'おすすめの楽曲'), esc(c.worksHeading?.en ?? 'Recommended tracks')),
       ...note(c.worksNote),
       '      <ul class="related-list">',
       ...c.works.map((s) => works.get(s)).map((w) => `        <li class="related-item"><a class="related-item__title" href="${musicUrl(w.slug)}">${esc(w.title)}</a> <span class="related-item__artist">${esc([...new Set(recordingsOf(w.slug).map((r) => r.displayArtist))].join(' / '))}</span></li>`),
@@ -1349,6 +1408,7 @@ function collectionSection(c) {
       ...c.releases.flatMap((s) => releaseCard(releases.get(s), { coverHref: releaseUrl(s), coverLabel: 'の詳細', pathPrefix: '/', titleHref: releaseUrl(s), heading: 'h4', reveal: false })),
       '      </ol>',
     ] : []),
+    ...(c.relatedCollection ? [`      <p class="collection__related"><a class="collection__library" href="#${c.relatedCollection.slug}">${esc(c.relatedCollection.label.ja)} / ${esc(c.relatedCollection.label.en)}</a></p>`] : []),
     '      <p class="collection__links">',
     ...libraryLinks,
     '      </p>',
@@ -1425,7 +1485,7 @@ const outputs = new Map();
 {
   const path = join(ROOT, 'index.html');
   let html = readFileSync(path, 'utf8').replace(/\r\n/g, '\n');
-  html = replaceRegion(html, 'home-latest', [...homeLatest(latest), ...homeMoreVideos(moreVideos(latest))]);
+  html = replaceRegion(html, 'home-latest', [...homeLatest(latest), ...homeFeatured(featured), ...homeMoreVideos(moreVideos(latest))]);
   html = replaceRegion(html, 'home-releases', homeReleases(homeReleaseSlugs));
   html = replaceRegion(html, 'home-popular-tracks', homePopular(popularData));
   html = replaceRegion(html, 'site-nav', navItems({ home: true }));
