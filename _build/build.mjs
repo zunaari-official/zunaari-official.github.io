@@ -2,7 +2,8 @@
 // zunaari music 公式サイト：静的ページ生成スクリプト（Phase 3-1）
 //
 // 入力：_src/data/catalog.json（公開用データ。許可した項目だけを持つ）
-//       _src/data/collections.json（音楽特集。楽曲・配信作品は catalog の slug で参照し、重複登録しない。ファイルがなければ特集ページを作らない）
+//       _src/data/collections.json（音楽特集。楽曲・配信作品は catalog の slug、長尺作品は mixes の slug で参照し、重複登録しない。ファイルがなければ特集ページを作らない）
+//       _src/data/mixes.json（長尺作品：メドレー・ロングミックス。catalog に入れない公式チャンネルの長尺動画をここだけに持つ）
 //       _src/data/popular-tracks.json（Home の人気楽曲。承認済みの最新の順位だけ。曲名・名義・画像は catalog から取る）
 //       _src/build.config.json（生成するページの範囲・試作モード）
 // 出力：index.html の生成範囲（目印コメントの間）、music/、releases/、collections/ 以下の各ページ、
@@ -11,7 +12,7 @@
 // 使い方：
 //   node _build/build.mjs            検査してから生成（書き込み）
 //   node _build/build.mjs --check    生成結果とファイルが一致するかだけを確認（書き込まない）
-//   node _build/build.mjs --data <file> --collections <file> --popular <file> --config <file> --root <dir>   入力・出力先の差し替え（テスト用）
+//   node _build/build.mjs --data <file> --collections <file> --mixes <file> --popular <file> --config <file> --root <dir>   入力・出力先の差し替え（テスト用）
 //   node _build/build.mjs --forbidden <ファイル>   公開してはいけない語の一覧（公開リポジトリ外で管理）でもデータを検査する
 //   node _build/build.mjs --root <作業コピー> --production   本番用の出力（noindex を外し、sitemap に全ページを載せる）。
 //                                    リポジトリを誤って本番用に書き換えないよう、--root で作業コピーを指定したときだけ使える
@@ -30,6 +31,7 @@ const opt = (name, fallback) => {
 const ROOT = resolve(opt('--root', join(dirname(fileURLToPath(import.meta.url)), '..')));
 const DATA = resolve(opt('--data', join(ROOT, '_src/data/catalog.json')));
 const COLLECTIONS = resolve(opt('--collections', join(ROOT, '_src/data/collections.json')));
+const MIXES = resolve(opt('--mixes', join(ROOT, '_src/data/mixes.json')));
 const POPULAR = resolve(opt('--popular', join(ROOT, '_src/data/popular-tracks.json')));
 const CONFIG = resolve(opt('--config', join(ROOT, '_src/build.config.json')));
 const CHECK = args.includes('--check');
@@ -46,6 +48,8 @@ const catalog = JSON.parse(readFileSync(DATA, 'utf8'));
 const config = JSON.parse(readFileSync(CONFIG, 'utf8'));
 // 音楽特集（任意）。ファイルがなければ特集ページ・特集へのリンクは作らない
 const collectionsData = existsSync(COLLECTIONS) ? JSON.parse(readFileSync(COLLECTIONS, 'utf8')) : null;
+// 長尺作品（任意）。特集から参照しているのにファイルがなければ、参照の検査で止まる
+const mixesData = existsSync(MIXES) ? JSON.parse(readFileSync(MIXES, 'utf8')) : null;
 // 人気楽曲。Home の欄だけが消える事故を防ぐため、ファイルがなければエラーにする
 const popularData = existsSync(POPULAR) ? JSON.parse(readFileSync(POPULAR, 'utf8')) : null;
 // 試作モード：全ページに noindex を付け、sitemap には Home だけを載せる
@@ -75,14 +79,16 @@ const ALLOWED = {
   home: ['latestVideo', 'featuredCollection', 'releases'],
   config: ['preview', 'pages', 'ogImage', 'related'],
   related: ['music', 'manual'],
-  // 音楽特集：works・releases は catalog の slug、mixes は catalog にない長尺動画（公開済み・公式チャンネル）だけ
+  // 音楽特集：works・releases は catalog の slug、mixes は mixes.json の slug
   collectionsTop: ['schemaVersion', 'collections'],
   // worksHeading は楽曲欄の見出し、relatedCollection は特集どうしの相互リンク、homeLabel・homeDescription は Home の紹介カード用（いずれも任意）
   collection: ['slug', 'title', 'description', 'homeLabel', 'homeDescription', 'mixes', 'works', 'worksHeading', 'worksNote', 'releases', 'releasesNote', 'library', 'chapters', 'relatedCollection'],
   relatedCollection: ['slug', 'label'],
   // 章立ての特集（任意）：works の slug をキーに、章ごとのテーマ・舞台・紹介文を持つ。章の順番は works の順（ここには順番を書かない）
   chapter: ['theme', 'location', 'description'],
-  mix: ['id', 'title', 'artist', 'subtitle', 'published', 'durationSec', 'image'],
+  // 長尺作品：catalog にない長尺動画（公開済み・公式チャンネル）だけ
+  mixesTop: ['schemaVersion', 'mixes'],
+  mix: ['slug', 'id', 'title', 'artist', 'subtitle', 'published', 'durationSec', 'description', 'image'],
   mixImage: ['base', 'widths', 'src', 'width', 'height', 'alt'],
   collectionLibrary: ['series', 'genre'],
   // 人気楽曲：順位・作品・動画ID・変動だけ。集計の数値や内部の記録は持たない
@@ -150,6 +156,11 @@ function uniqueSlugs(list, where) {
   }
 }
 const fileExists = (rel) => existsSync(join(ROOT, rel));
+function bilingual(o, at, required) {
+  if (o === undefined && !required) return;
+  keysOnly(o, ['ja', 'en'], at);
+  for (const k of ['ja', 'en']) if (typeof o?.[k] !== 'string' || !o[k].trim()) err(`${at}.${k}: 文が必要`);
+}
 
 keysOnly(catalog, ALLOWED.top, 'catalog');
 keysOnly(config, ALLOWED.config, 'build.config');
@@ -339,7 +350,47 @@ if (config.related?.manual !== undefined) {
   }
 }
 
-// 音楽特集の検査。楽曲・配信作品は生成するページだけを指し、長尺動画は catalog の動画と重ならない
+// 長尺作品の検査。catalog の動画とは重ねない。公開日は実在する日付だけを通し、「今日」は日本時間で判定する（strictDate）
+const mixes = new Map();
+if (mixesData) {
+  keysOnly(mixesData, ALLOWED.mixesTop, 'mixes');
+  walkStrings(mixesData, 'mixes');
+  if (mixesData.schemaVersion !== 1) err(`mixes.schemaVersion が 1 ではない（${mixesData.schemaVersion}）`);
+  const list = mixesData.mixes;
+  if (!Array.isArray(list) || !list.length || list.some((m) => !m || typeof m !== 'object' || Array.isArray(m))) err('mixes.mixes: 作品（オブジェクト）が1件以上の配列');
+  else {
+    uniqueSlugs(list, 'mixes');
+    const ids = new Set();
+    list.forEach((m, i) => {
+      const at = `mixes[${i}]${m.slug ? `（${m.slug}）` : ''}`;
+      keysOnly(m, ALLOWED.mix, at);
+      if (typeof m.id !== 'string' || !/^[A-Za-z0-9_-]{11}$/.test(m.id)) err(`${at}.id: 動画IDの形式が不正`);
+      else if (videoIds.has(m.id)) err(`${at}.id: ${m.id} は catalog の動画にある（catalog の動画は楽曲ページから案内する）`);
+      else if (ids.has(m.id)) err(`${at}.id: ${m.id} が重複`);
+      ids.add(m.id);
+      for (const k of ['title', 'artist']) if (typeof m[k] !== 'string' || !m[k].trim()) err(`${at}.${k}: 文字が必要`);
+      if (m.subtitle !== undefined && (typeof m.subtitle !== 'string' || !m.subtitle.trim())) err(`${at}.subtitle: 空にしない（なければ項目ごと省く）`);
+      strictDate(m.published, `${at}.published`);
+      if (!(Number.isInteger(m.durationSec) && m.durationSec > 0)) err(`${at}.durationSec: 正の整数（秒）`);
+      bilingual(m.description, `${at}.description`, true);
+      if (m.image !== undefined) {
+        const g = m.image, gt = `${at}.image`;
+        keysOnly(g, ALLOWED.mixImage, gt);
+        if (typeof g?.base !== 'string' || !/^images\/[a-z0-9/-]+$/.test(g.base)) err(`${gt}.base: images/ から始まる場所`);
+        else if (!Array.isArray(g.widths) || !g.widths.length || !g.widths.every((x) => Number.isInteger(x) && x > 0)) err(`${gt}.widths: 1件以上の幅の配列`);
+        else {
+          for (const x of g.widths) if (!fileExists(`${g.base}-${x}.webp`)) err(`${gt}: 画像がない（${g.base}-${x}.webp）`);
+          if (!g.widths.includes(g.src)) err(`${gt}.src: widths のいずれか`);
+        }
+        for (const k of ['width', 'height']) if (!(Number.isInteger(g?.[k]) && g[k] > 0)) err(`${gt}.${k}: 正の整数`);
+        if (typeof g?.alt !== 'string' || !g.alt.trim()) err(`${gt}.alt: 代替テキストが必要`);
+      }
+      mixes.set(m.slug, m);
+    });
+  }
+}
+
+// 音楽特集の検査。楽曲・配信作品は生成するページだけを指し、長尺作品は mixes.json にあるものだけを指す
 const collections = [];
 if (collectionsData) {
   keysOnly(collectionsData, ALLOWED.collectionsTop, 'collections');
@@ -349,12 +400,7 @@ if (collectionsData) {
   if (!Array.isArray(list) || !list.length) err('collections.collections: 1件以上の配列');
   else {
     uniqueSlugs(list, 'collections');
-    const mixIds = new Set();
-    const bilingual = (o, at, required) => {
-      if (o === undefined && !required) return;
-      keysOnly(o, ['ja', 'en'], at);
-      for (const k of ['ja', 'en']) if (typeof o?.[k] !== 'string' || !o[k].trim()) err(`${at}.${k}: 文が必要`);
-    };
+    const usedMixes = new Set();
     const slugList = (arr, at, has, kind) => {
       if (arr === undefined) return [];
       if (!Array.isArray(arr) || !arr.length) { err(`${at}: 1件以上の配列（なければ項目ごと省く）`); return []; }
@@ -383,30 +429,17 @@ if (collectionsData) {
       if (c?.releasesNote && !c.releases) err(`${at}.releasesNote: releases と一緒に指定`);
       if (c?.mixes !== undefined) {
         if (!Array.isArray(c.mixes) || !c.mixes.length) err(`${at}.mixes: 1件以上の配列（なければ項目ごと省く）`);
-        else c.mixes.forEach((m, j) => {
-          const mt = `${at}.mixes[${j}]`;
-          keysOnly(m, ALLOWED.mix, mt);
-          if (!/^[A-Za-z0-9_-]{11}$/.test(m?.id || '')) err(`${mt}.id: 動画IDの形式が不正`);
-          else if (videoIds.has(m.id)) err(`${mt}.id: ${m.id} は catalog の動画にある（catalog の動画は楽曲ページから案内する）`);
-          else if (mixIds.has(m.id)) err(`${mt}.id: ${m.id} が重複`);
-          mixIds.add(m?.id);
-          for (const k of ['title', 'artist']) if (typeof m?.[k] !== 'string' || !m[k].trim()) err(`${mt}.${k}: 文字が必要`);
-          if (m?.subtitle !== undefined && (typeof m.subtitle !== 'string' || !m.subtitle.trim())) err(`${mt}.subtitle: 空にしない（なければ項目ごと省く）`);
-          validDate(m?.published, mt);
-          if (!(Number.isInteger(m?.durationSec) && m.durationSec > 0)) err(`${mt}.durationSec: 正の整数（秒）`);
-          if (m?.image !== undefined) {
-            const g = m.image, gt = `${mt}.image`;
-            keysOnly(g, ALLOWED.mixImage, gt);
-            if (typeof g?.base !== 'string' || !/^images\/[a-z0-9/-]+$/.test(g.base)) err(`${gt}.base: images/ から始まる場所`);
-            else if (!Array.isArray(g.widths) || !g.widths.length || !g.widths.every((x) => Number.isInteger(x) && x > 0)) err(`${gt}.widths: 1件以上の幅の配列`);
-            else {
-              for (const x of g.widths) if (!fileExists(`${g.base}-${x}.webp`)) err(`${gt}: 画像がない（${g.base}-${x}.webp）`);
-              if (!g.widths.includes(g.src)) err(`${gt}.src: widths のいずれか`);
-            }
-            for (const k of ['width', 'height']) if (!(Number.isInteger(g?.[k]) && g[k] > 0)) err(`${gt}.${k}: 正の整数`);
-            if (typeof g?.alt !== 'string' || !g.alt.trim()) err(`${gt}.alt: 代替テキストが必要`);
-          }
-        });
+        else {
+          c.mixes.forEach((s, j) => {
+            const mt = `${at}.mixes[${j}]`;
+            if (typeof s !== 'string') return err(`${mt}: mixes.json の作品の slug を書く`);
+            if (!mixes.has(s)) err(`${mt}: ${s} は mixes.json にない`);
+            else if (usedMixes.has(s)) err(`${mt}: ${s} が重複（1つの長尺作品は1つの特集だけに入れる）`);
+            usedMixes.add(s);
+          });
+          // ここから先は、slug を作品の情報に置き換えて使う
+          c.mixes = c.mixes.map((s) => mixes.get(s)).filter(Boolean);
+        }
       }
       if (c?.library !== undefined) {
         keysOnly(c.library, ALLOWED.collectionLibrary, `${at}.library`);
@@ -1498,6 +1531,15 @@ const outputs = new Map();
   for (const m of html.matchAll(/href="collections\/(?:#([^"]*))?"/g)) {
     if (!collections.length) err('index.html：collections/ へのリンクがあるが、特集のデータがない');
     else if (m[1] !== undefined && !collections.some((c) => c.slug === m[1])) err(`index.html：collections/#${m[1]} に当たる特集がない`);
+  }
+  // Home の手書きの長尺カード（Start here）：動画ID・作品名・名義・副題・尺が mixes.json と同じであること
+  for (const [card, id] of html.matchAll(/<a class="start-mix[^>]*href="https:\/\/youtu\.be\/([^"]*)"[\s\S]*?<\/a>/g)) {
+    const m = [...mixes.values()].find((x) => x.id === id);
+    if (!m) { err(`index.html：長尺カードの動画 ${id} が mixes.json にない`); continue; }
+    const text = (cls) => card.match(new RegExp(`class="${cls}">([^<]*)<`))?.[1];
+    for (const [cls, want] of [['start-card__title', esc(m.title)], ['start-card__artist', esc(m.artist)], ['start-card__meta', m.subtitle && esc(m.subtitle)], ['start-mix__length', longDuration(m.durationSec)]]) {
+      if (text(cls) !== want) err(`index.html：長尺カード ${id} の ${cls}「${text(cls)}」が mixes.json（${want}）と違う`);
+    }
   }
   outputs.set('index.html', html);
 }

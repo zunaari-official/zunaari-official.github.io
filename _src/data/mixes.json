@@ -1,0 +1,52 @@
+{
+  "schemaVersion": 1,
+  "mixes": [
+    {
+      "slug": "beyond-the-winter-light",
+      "id": "JSxIBe3cZDI",
+      "title": "Beyond the Winter Light",
+      "artist": "AIRI, SORA & DJ Nova",
+      "subtitle": "Winter Trance Journey",
+      "published": "2026-12-30",
+      "durationSec": 1876,
+      "description": {
+        "ja": "冬の静寂からオーロラの旅を経て、新しい夜明けへ。3人が贈る全7曲のウィンター・トランス。",
+        "en": "Seven winter trance tracks from AIRI, SORA and DJ Nova, from silence through the aurora to a new dawn."
+      },
+      "image": {
+        "base": "images/works/beyond-the-winter-light",
+        "widths": [640, 960, 1280],
+        "src": 960,
+        "width": 960,
+        "height": 540,
+        "alt": "Beyond the Winter Light サムネイル"
+      }
+    },
+    {
+      "slug": "night-drive-vol-3",
+      "id": "DYsZAAjKLrg",
+      "title": "Night Drive Vol.3",
+      "artist": "DJ Nova",
+      "subtitle": "Cinematic Uplifting Trance Medley",
+      "published": "2025-12-27",
+      "durationSec": 1844,
+      "description": {
+        "ja": "Neon OverdriveとIgnitionシリーズを中心につないだ、夜のドライブに寄り添う30分。",
+        "en": "Thirty seamless minutes for late-night drives, built around Neon Overdrive and the Ignition series."
+      }
+    },
+    {
+      "slug": "a-dawn-journey-complete-edition",
+      "id": "-OS_Nmlz01c",
+      "title": "A Dawn Journey – Complete Edition",
+      "artist": "DJ Nova × AIRI × SORA",
+      "subtitle": "Cinematic Music Journey",
+      "published": "2026-08-29",
+      "durationSec": 5637,
+      "description": {
+        "ja": "日本から世界を巡り、最後は帰る場所へ。全23曲、約94分の音楽の旅。",
+        "en": "Twenty-three tracks, one 94-minute journey from Japan, across the world and finally home."
+      }
+    }
+  ]
+}

@@ -7,7 +7,8 @@
 | ファイル | 内容 |
 |---|---|
 | `data/catalog.json` | 公開用データ（楽曲・音源・リリース・収録枠・動画・Homeの掲載設定）。許可した項目だけを持つ |
-| `data/collections.json` | 音楽特集（Music Collections）。楽曲・配信作品は catalog の slug で参照し、catalog にない長尺動画だけをここに持つ |
+| `data/collections.json` | 音楽特集（Music Collections）。楽曲・配信作品は catalog の slug、長尺作品は mixes の slug で参照する |
+| `data/mixes.json` | 長尺作品（メドレー・ロングミックス）。catalog に入れない公式チャンネルの長尺動画の情報を、ここだけに持つ |
 | `data/popular-tracks.json` | Home の人気楽曲（Popular Tracks）。承認済みの最新の順位・集計期間・最終更新日・変動だけを持つ |
 | `build.config.json` | 生成するページの範囲（`"all"` または slug の一覧）と試作モード（`preview: true` のページは検索エンジンに登録しない） |
 | `../_build/build.mjs` | 生成スクリプト（Node.js 18以上、依存パッケージなし） |
@@ -37,9 +38,11 @@ node _build/build.mjs --root <作業コピー> --production  # 本番用の出�
 - 名義（`displayArtist`）は配信先の表記に合わせる。複数のときは `, ` で区切り、それぞれ `artists` に登録した名前と一致させる（一致しないと検査で止まる）。
 - 動画の `kind` は確認できたものだけ書く。`official-music-video`（公式MV。「MVを見る」）、`audio`（配信版と同じ音源と確認した動画。「YouTubeで聴く」）、`video`（公式チャンネルの楽曲動画。MVとは表示せず「YouTubeで見る」）、`null`（未分類。ページには出さない）。
 - Home の Latest の紹介文は動画の `description` を使う。Home だけ短くしたいときは `homeDescription`（`ja`・`en`）を足す。楽曲ページの MV 欄は常に `description` の全文。
-- 特集の長尺動画（`mixes`）は公式チャンネルで公開済みのものだけ。動画IDは YouTube の実際のページで確かめてから書く（検査は形式だけを見る）。`image` を足すと画像付きのカードになる。
+- 長尺作品（`mixes.json`）は公式チャンネルで公開済みのものだけ。動画IDは YouTube の実際のページで確かめてから書く（検査は形式だけを見る）。`slug` は公開後に変えない。`published` は YouTube公開日（日本時間）、`description` は日英の紹介文。`image` を足すと特集のカードが画像付きになる。
+- 特集の `mixes` には、`mixes.json` の `slug` だけを書く（例：`"mixes": ["night-drive-vol-3"]`）。1つの長尺作品は1つの特集だけに入れる。
+- Home の Start here の長尺カードは手書き。動画ID・作品名・名義・副題・尺が `mixes.json` と違うと生成が止まるので、両方を直す。
 - 特集の `worksHeading` は楽曲欄の見出し（省くと「おすすめの楽曲」）。`relatedCollection` は特集どうしのリンクで、両方の特集に書く。
-- Home の Latest の直下で特集を紹介するときは、catalog の `home.featuredCollection` に特集の slug を書く（画像付きの `mixes`、`homeLabel`、`homeDescription` が必要）。この1行を消して再生成すると、特集を残したまま Home のカードだけが外れる。
+- Home の Latest の直下で特集を紹介するときは、catalog の `home.featuredCollection` に特集の slug を書く（画像付きの長尺作品、`homeLabel`、`homeDescription` が必要）。この1行を消して再生成すると、特集を残したまま Home のカードだけが外れる。
 - ページには「初出」を出さない。配信日は収録先ごと、YouTube公開日は動画ごとに表示する。
 - 人気楽曲（`popular-tracks.json`）は5件で、`rank` は1から順に並べる。`work`（楽曲の slug）と `video`（その楽曲の動画ID）は catalog にある組み合わせだけを使い、曲名・名義・画像・リンクは catalog から取る。
 - 人気楽曲の `period` は両端を含めて28日間、`updatedOn` は順位を承認・反映した日（日本時間）。`status` は `initial`（初回。全件そろえる）、`up`・`down`（`delta` に前回との差。上昇は正、下降は負）、`same`、`new`（ランキング初登場）、`re-entry`（再登場）。順位・期間・更新日・変動以外の数値や記録は入れない。ファイルがないと生成は止まる。
