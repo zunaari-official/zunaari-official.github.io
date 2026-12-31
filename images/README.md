@@ -33,7 +33,13 @@
 |---|---|---|
 | `journey-series.webp`／`-1280`／`-960`／`-640` | Journey Series のサムネイル | 1672／1280／960／640px幅 |
 | `neon-run-1280.webp`／`-960`／`-640` | 「SORA – Neon Run」のサムネイル（最新動画）。YouTubeで公開している公式サムネイルの縮小版で、元画像はない | 1280／960／640px幅 |
-| `beyond-the-winter-light-1280.webp`／`-960`／`-640` | 冬のメドレー「Beyond the Winter Light」の公式サムネイル（Home の紹介カードと Music Collections） | 1280／960／640px幅 |
+| `beyond-the-winter-light-1280.webp`／`-960`／`-640` | 冬のメドレー「Beyond the Winter Light」の公式サムネイル（Home の紹介カード・Music Collections・Mixes） | 1280／960／640px幅 |
+| `night-drive-vol-3-1280.webp`／`-960`／`-640` | 長尺作品「Night Drive Vol.3」（Mixes と Music Collections。元画像が3:2のため左右に余白） | 1280／960／640px幅 |
+| `a-dawn-journey-complete-edition-1280.webp`／`-960`／`-640` | 長尺作品「A Dawn Journey – Complete Edition」（Mixes と Music Collections。元画像が3:2のため左右に余白） | 1280／960／640px幅 |
+| `japanese-vocal-trance-mix-vol-2-1280.webp`／`-960`／`-640` | 長尺作品「Japanese Vocal Trance Mix Vol.2」（Mixes） | 1280／960／640px幅 |
+| `neon-rain-drive-1280.webp`／`-960`／`-640` | 長尺作品「Neon Rain Drive」（Mixes） | 1280／960／640px幅 |
+| `signals-of-light-1280.webp`／`-960`／`-640` | 長尺作品「Signals of Light」（Mixes） | 1280／960／640px幅 |
+| `uplifting-trance-mix-2026-1280.webp`／`-960`／`-640` | 長尺作品「Uplifting Trance Mix 2026」（Mixes） | 1280／960／640px幅 |
 | `sora-lionheart-rising.webp`／`-1280`／`-960`／`-640` | 「SORA – Lionheart Rising」のサムネイル（現在ページでは未使用） | 1672／1280／960／640px幅 |
 
 ## releases/（配信作品のジャケット。表示枠は正方形1:1）

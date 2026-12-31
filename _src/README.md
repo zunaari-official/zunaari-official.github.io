@@ -8,7 +8,7 @@
 |---|---|
 | `data/catalog.json` | 公開用データ（楽曲・音源・リリース・収録枠・動画・Homeの掲載設定）。許可した項目だけを持つ |
 | `data/collections.json` | 音楽特集（Music Collections）。楽曲・配信作品は catalog の slug、長尺作品は mixes の slug で参照する |
-| `data/mixes.json` | 長尺作品（メドレー・ロングミックス）。catalog に入れない公式チャンネルの長尺動画の情報を、ここだけに持つ |
+| `data/mixes.json` | 長尺作品（メドレー・ロングミックス）。catalog に入れない公式チャンネルの長尺動画の情報と、公式の再生リストを、ここだけに持つ |
 | `data/popular-tracks.json` | Home の人気楽曲（Popular Tracks）。承認済みの最新の順位・集計期間・最終更新日・変動だけを持つ |
 | `build.config.json` | 生成するページの範囲（`"all"` または slug の一覧）と試作モード（`preview: true` のページは検索エンジンに登録しない） |
 | `../_build/build.mjs` | 生成スクリプト（Node.js 18以上、依存パッケージなし） |
@@ -28,7 +28,7 @@ node _build/build.mjs --root <作業コピー> --production  # 本番用の出�
 生成されるもの：
 
 - `index.html` のうち、`<!-- generated:… -->` と `<!-- /generated:… -->` の間（メインメニュー、Latest、人気楽曲、Releases の一覧）。その外側は手で編集してよい
-- `music/`・`releases/` 以下の各ページ、`404.html`、`sitemap.xml`、`robots.txt`（直接編集しない。データを直して再生成する）
+- `music/`・`releases/`・`collections/`・`mixes/` 以下の各ページ、`404.html`、`sitemap.xml`、`robots.txt`（直接編集しない。データを直して再生成する）
 - 試作モード（`preview: true`）では、子ページと404に noindex を付け、`sitemap.xml` には Home だけを載せる
 
 ## データの決まり
@@ -38,8 +38,10 @@ node _build/build.mjs --root <作業コピー> --production  # 本番用の出�
 - 名義（`displayArtist`）は配信先の表記に合わせる。複数のときは `, ` で区切り、それぞれ `artists` に登録した名前と一致させる（一致しないと検査で止まる）。
 - 動画の `kind` は確認できたものだけ書く。`official-music-video`（公式MV。「MVを見る」）、`audio`（配信版と同じ音源と確認した動画。「YouTubeで聴く」）、`video`（公式チャンネルの楽曲動画。MVとは表示せず「YouTubeで見る」）、`null`（未分類。ページには出さない）。
 - Home の Latest の紹介文は動画の `description` を使う。Home だけ短くしたいときは `homeDescription`（`ja`・`en`）を足す。楽曲ページの MV 欄は常に `description` の全文。
-- 長尺作品（`mixes.json`）は公式チャンネルで公開済みのものだけ。動画IDは YouTube の実際のページで確かめてから書く（検査は形式だけを見る）。`slug` は公開後に変えない。`published` は YouTube公開日（日本時間）、`description` は日英の紹介文。`image` を足すと特集のカードが画像付きになる。
-- 特集の `mixes` には、`mixes.json` の `slug` だけを書く（例：`"mixes": ["night-drive-vol-3"]`）。1つの長尺作品は1つの特集だけに入れる。
+- 長尺作品（`mixes.json`）は公式チャンネルで公開済みのものだけ。動画IDは YouTube の実際のページで確かめてから書く（検査は形式だけを見る）。`slug` は公開後に変えない。`published` は YouTube公開日（日本時間）、`description` は日英の紹介文。`image` を足すと、長尺作品のページと特集のカードが画像付きになる（承認済みの画像だけ）。
+- 長尺作品のページ（`mixes/`）の掲載順は、`mixes` の並び順のまま。先頭で勧める1本は `featured` に `slug` を書く（画像が必要）。別の作品に替えるときはこの1行を書き換え、外すときは1行を消す。勧めている作品は一覧に重ねて出ず、外すと一覧の元の位置に戻る。Home の `featuredCollection` とは別の設定。
+- `playlists` は公式チャンネルの公開再生リスト。`title` はサイトでの表示名（絵文字は省く）。IDは YouTube の実際のページで確かめてから書く。
+- 特集の `mixes` には、`mixes.json` の `slug` だけを書く（例：`"mixes": ["night-drive-vol-3"]`）。1つの長尺作品は1つの特集だけに入れる。長尺作品のページから特集へのリンクは、この参照から自動で作られる。
 - Home の Start here の長尺カードは手書き。動画ID・作品名・名義・副題・尺が `mixes.json` と違うと生成が止まるので、両方を直す。
 - 特集の `worksHeading` は楽曲欄の見出し（省くと「おすすめの楽曲」）。`relatedCollection` は特集どうしのリンクで、両方の特集に書く。
 - Home の Latest の直下で特集を紹介するときは、catalog の `home.featuredCollection` に特集の slug を書く（画像付きの長尺作品、`homeLabel`、`homeDescription` が必要）。この1行を消して再生成すると、特集を残したまま Home のカードだけが外れる。

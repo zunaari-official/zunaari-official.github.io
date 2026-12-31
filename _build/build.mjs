@@ -6,7 +6,7 @@
 //       _src/data/mixes.json（長尺作品：メドレー・ロングミックス。catalog に入れない公式チャンネルの長尺動画をここだけに持つ）
 //       _src/data/popular-tracks.json（Home の人気楽曲。承認済みの最新の順位だけ。曲名・名義・画像は catalog から取る）
 //       _src/build.config.json（生成するページの範囲・試作モード）
-// 出力：index.html の生成範囲（目印コメントの間）、music/、releases/、collections/ 以下の各ページ、
+// 出力：index.html の生成範囲（目印コメントの間）、music/、releases/、collections/、mixes/ 以下の各ページ、
 //       404.html、sitemap.xml、robots.txt
 //
 // 使い方：
@@ -48,7 +48,7 @@ const catalog = JSON.parse(readFileSync(DATA, 'utf8'));
 const config = JSON.parse(readFileSync(CONFIG, 'utf8'));
 // 音楽特集（任意）。ファイルがなければ特集ページ・特集へのリンクは作らない
 const collectionsData = existsSync(COLLECTIONS) ? JSON.parse(readFileSync(COLLECTIONS, 'utf8')) : null;
-// 長尺作品（任意）。特集から参照しているのにファイルがなければ、参照の検査で止まる
+// 長尺作品（任意）。ファイルがなければ長尺作品のページは作らない。特集や Home から参照しているのにファイルがなければ、検査で止まる
 const mixesData = existsSync(MIXES) ? JSON.parse(readFileSync(MIXES, 'utf8')) : null;
 // 人気楽曲。Home の欄だけが消える事故を防ぐため、ファイルがなければエラーにする
 const popularData = existsSync(POPULAR) ? JSON.parse(readFileSync(POPULAR, 'utf8')) : null;
@@ -87,8 +87,11 @@ const ALLOWED = {
   // 章立ての特集（任意）：works の slug をキーに、章ごとのテーマ・舞台・紹介文を持つ。章の順番は works の順（ここには順番を書かない）
   chapter: ['theme', 'location', 'description'],
   // 長尺作品：catalog にない長尺動画（公開済み・公式チャンネル）だけ
-  mixesTop: ['schemaVersion', 'mixes'],
+  // featured：長尺作品のページの先頭で勧める作品の slug（任意。外すと区画だけが消え、作品は一覧に戻る）。mixes の順番がそのまま掲載順
+  mixesTop: ['schemaVersion', 'featured', 'mixes', 'playlists'],
   mix: ['slug', 'id', 'title', 'artist', 'subtitle', 'published', 'durationSec', 'description', 'image'],
+  // 公式チャンネルの公開再生リスト（任意）
+  playlist: ['id', 'title', 'note'],
   mixImage: ['base', 'widths', 'src', 'width', 'height', 'alt'],
   collectionLibrary: ['series', 'genre'],
   // 人気楽曲：順位・作品・動画ID・変動だけ。集計の数値や内部の記録は持たない
@@ -387,6 +390,27 @@ if (mixesData) {
       }
       mixes.set(m.slug, m);
     });
+  }
+  if (mixesData.featured !== undefined) {
+    if (!mixes.has(mixesData.featured)) err(`mixes.featured: ${mixesData.featured} に当たる作品がない`);
+    else if (!mixes.get(mixesData.featured).image) err(`mixes.featured（${mixesData.featured}）: 画像（image）が必要`);
+  }
+  if (mixesData.playlists !== undefined) {
+    const lists = mixesData.playlists;
+    if (!Array.isArray(lists) || !lists.length) err('mixes.playlists: 1件以上の配列（なければ項目ごと省く）');
+    else {
+      const ids = new Set();
+      lists.forEach((l, i) => {
+        const at = `mixes.playlists[${i}]`;
+        keysOnly(l, ALLOWED.playlist, at);
+        // 公式チャンネルで使っている形だけを通す（全体で34文字。A Dawn Journey の再生リストだけは13文字）
+        if (typeof l?.id !== 'string' || !/^PL(?:[A-Za-z0-9_-]{32}|[A-Za-z0-9_-]{11})$/.test(l.id)) err(`${at}.id: 再生リストIDの形式が不正（${l?.id}）`);
+        else if (ids.has(l.id)) err(`${at}.id: ${l.id} が重複`);
+        ids.add(l?.id);
+        if (typeof l?.title !== 'string' || !l.title.trim()) err(`${at}.title: 文字が必要`);
+        bilingual(l?.note, `${at}.note`, true);
+      });
+    }
   }
 }
 
@@ -1363,7 +1387,7 @@ function releasesIndex() {
 }
 
 // 音楽特集の一覧（1ページに全特集。各特集は固定アンカー #<slug>）。
-// 長尺ミックスは Home の Start here と同じカード（画像なし。YouTube へ新しいタブで進む）、
+// 長尺ミックスは Home の Start here と同じカード（画像があれば画像付き。YouTube へ新しいタブで進む）と、長尺作品のページへのリンク、
 // おすすめ楽曲は関連楽曲と同じ行、配信作品は配信作品一覧と同じカード
 const longDuration = (sec) => {
   const h = Math.floor(sec / 3600), m = Math.floor((sec % 3600) / 60), x = sec % 60;
@@ -1394,6 +1418,7 @@ function chapterCards(c) {
     '      </ol>',
   ];
 }
+const MIXES_URL = '/mixes/';
 function collectionSection(c) {
   const id = `collection-${c.slug}-heading`;
   const sub = (key, ja, en) => `      <h3 class="collection__heading" id="collection-${c.slug}-${key}">${ja} / ${en}</h3>`;
@@ -1426,6 +1451,7 @@ function collectionSection(c) {
         '        </li>',
       ]),
       '      </ul>',
+      `      <p class="collection__mixes-more"><a class="collection__library" href="${MIXES_URL}">ほかの長尺作品を見る / All mixes &amp; medleys</a></p>`,
     ] : []),
     ...(c.chapters ? chapterCards(c) : c.works ? [
       sub('works', esc(c.worksHeading?.ja ?? 'おすすめの楽曲'), esc(c.worksHeading?.en ?? 'Recommended tracks')),
@@ -1472,6 +1498,100 @@ function collectionsIndex() {
     description: `Music collections by zunaari music: ${names.map((n) => n.en).join(', ')}. Long mixes, recommended tracks and releases. / zunaari music の音楽特集（${names.map((n) => n.ja).join('・')}）。長尺ミックス、おすすめの楽曲、配信作品。`,
     og: defaultOg,
     crumbs: [['Home', '/'], ['Collections']],
+    body,
+  }));
+}
+
+// 長尺作品（メドレー・ロングミックス）のページ。詳細ページは作らず、YouTube へ新しいタブで進む。
+// 先頭の1本（featured）は一覧に重ねて出さない。特集へのリンクは、特集側の参照（collections の mixes）を逆にたどって作る
+const collectionOfMix = (m) => collections.find((c) => (c.mixes || []).includes(m));
+const mixImg = (m, cls, sizes, load) => `<img class="${cls}" src="/${m.image.base}-${m.image.src}.webp" srcset="${m.image.widths.map((w) => `/${m.image.base}-${w}.webp ${w}w`).join(', ')}" sizes="${sizes}" width="${m.image.width}" height="${m.image.height}" ${load} decoding="async" alt="${esc(m.image.alt)}">`;
+const mixLength = (m) => `<p class="mix-length">YouTube ・ <time datetime="${isoSeconds(m.durationSec)}">${longDuration(m.durationSec)}</time></p>`;
+const newTab = (name) => `<span class="visually-hidden">（${name ? `${esc(name)}、` : ''}新しいタブで開きます）</span>`;
+function mixFeature(m) {
+  const c = collectionOfMix(m);
+  return [
+    `    <article class="mix-feature" id="${m.slug}" aria-labelledby="mix-feature-heading">`,
+    `      ${mixImg(m, 'mix-feature__img', '(max-width: 600px) calc(100vw - 4.4rem), (max-width: 1023px) 50vw, 592px', 'fetchpriority="high"')}`,
+    '      <div class="mix-feature__body">',
+    '        <p class="mix-feature__label">おすすめの1本 / Featured Mix</p>',
+    `        <h2 id="mix-feature-heading">${esc(m.title)}</h2>`,
+    `        <p class="mix-artist">${esc(m.artist)}</p>`,
+    ...(m.subtitle ? [`        <p class="mix-subtitle">${esc(m.subtitle)}</p>`] : []),
+    `        ${mixLength(m)}`,
+    `        <p class="mix-text">${esc(m.description.ja)}</p>`,
+    `        <p class="mix-text en" lang="en">${esc(m.description.en)}</p>`,
+    '        <p class="mix-feature__links">',
+    `          <a class="button" href="https://youtu.be/${m.id}" ${ext}>YouTubeで見る / Watch on YouTube${newTab()}</a>`,
+    ...(c ? [`          <a class="button" href="${collectionUrl(c.slug)}">特集を見る / View collection</a>`] : []),
+    '        </p>',
+    '      </div>',
+    '    </article>',
+    '',
+  ];
+}
+// 一覧のカード。視聴リンクはカード全体を押せる。対応する特集があるカードだけ、2つ目のリンクを持つ
+function mixCard(m) {
+  const c = collectionOfMix(m);
+  return [
+    `      <li class="mix-card" id="${m.slug}">`,
+    ...(m.image ? [`        ${mixImg(m, 'mix-card__img', '(max-width: 600px) calc(100vw - 2.6rem), (max-width: 1023px) calc(50vw - 2.1rem), 350px', 'loading="lazy"')}`] : []),
+    '        <div class="mix-card__body">',
+    `          <p class="mix-artist">${esc(m.artist)}</p>`,
+    `          <h3>${esc(m.title)}</h3>`,
+    ...(m.subtitle ? [`          <p class="mix-subtitle">${esc(m.subtitle)}</p>`] : []),
+    `          ${mixLength(m)}`,
+    `          <p class="mix-text">${esc(m.description.ja)}</p>`,
+    `          <p class="mix-text en" lang="en">${esc(m.description.en)}</p>`,
+    `          <a class="button mix-card__watch" href="https://youtu.be/${m.id}" ${ext}>YouTubeで見る / Watch${newTab(m.title)}</a>`,
+    ...(c ? [`          <a class="collection__library mix-card__collection" href="${collectionUrl(c.slug)}">特集を見る / ${esc(collectionName(c).en)}</a>`] : []),
+    '        </div>',
+    '      </li>',
+  ];
+}
+function mixesIndex() {
+  const first = mixes.get(mixesData.featured);
+  const rest = [...mixes.values()].filter((m) => m !== first);
+  const heading = (id, ja, en) => `    <h2 class="mixes__heading" id="${id}">${ja} <span class="mixes__sep">/</span> <span class="mixes__line">${en}</span></h2>`;
+  const body = [
+    '  <section class="page-section mixes" aria-labelledby="page-title">',
+    '    <h1 id="page-title">Mixes &amp; Medleys <span class="mixes__sep">/</span> <span class="mixes__line">メドレー・ロングミックス</span></h1>',
+    '    <p><span class="mixes__phrase">音楽の世界にじっくり浸る、</span><span class="mixes__phrase">メドレーとロングミックス。</span></p>',
+    '    <p class="en" lang="en">Explore cinematic mixes and medleys for immersive listening.</p>',
+    '',
+    ...(first ? mixFeature(first) : []),
+    ...(rest.length ? [
+      first ? heading('mixes-list-heading', 'ほかのメドレー・ミックス', 'More mixes') : heading('mixes-list-heading', 'すべてのメドレー・ミックス', 'All mixes'),
+      '    <ol class="mix-list" aria-labelledby="mixes-list-heading">',
+      ...rest.flatMap(mixCard),
+      '    </ol>',
+      '',
+    ] : []),
+    ...(mixesData.playlists ? [
+      heading('mixes-playlists-heading', 'YouTubeで続けて聴く', 'Keep listening on YouTube'),
+      '    <ul class="mix-playlists" aria-labelledby="mixes-playlists-heading">',
+      ...mixesData.playlists.map((l) => `      <li><a href="https://www.youtube.com/playlist?list=${l.id}" ${ext}><span class="mix-playlists__title">${esc(l.title)}</span> <span class="mix-playlists__note">${esc(l.note.ja)} / ${esc(l.note.en)}</span>${newTab()}</a></li>`),
+      '    </ul>',
+      '',
+    ] : []),
+    ...(collections.length ? [
+      heading('mixes-themes-heading', 'テーマから探す', 'Explore by theme'),
+      '    <nav class="collection-index" aria-labelledby="mixes-themes-heading">',
+      '      <ul>',
+      ...collections.map((c) => `        <li><a href="${collectionUrl(c.slug)}">${esc(c.title)}</a></li>`),
+      '      </ul>',
+      '    </nav>',
+      '',
+    ] : []),
+    '    <p class="detail__back"><a href="/music/">← Music Library / 楽曲一覧</a></p>',
+    '  </section>',
+  ];
+  return withNote(page({
+    path: MIXES_URL,
+    title: 'Mixes & Medleys | zunaari music',
+    description: 'Cinematic trance mixes and medleys by AIRI, SORA and DJ Nova for immersive listening. / AIRI・SORA・DJ Novaのメドレーとロングミックス。夜のドライブ、ボーカルトランス、世界を巡る音楽の旅。',
+    og: defaultOg,
+    crumbs: [['Home', '/'], ['Mixes']],
     body,
   }));
 }
@@ -1532,6 +1652,11 @@ const outputs = new Map();
     if (!collections.length) err('index.html：collections/ へのリンクがあるが、特集のデータがない');
     else if (m[1] !== undefined && !collections.some((c) => c.slug === m[1])) err(`index.html：collections/#${m[1]} に当たる特集がない`);
   }
+  // Home の手書き部分から長尺作品のページへのリンク：ページがあり、アンカーが実在する作品だけを指す
+  for (const m of html.matchAll(/href="mixes\/(?:#([^"]*))?"/g)) {
+    if (!mixes.size) err('index.html：mixes/ へのリンクがあるが、長尺作品のデータがない');
+    else if (m[1] !== undefined && !mixes.has(m[1])) err(`index.html：mixes/#${m[1]} に当たる長尺作品がない`);
+  }
   // Home の手書きの長尺カード（Start here）：動画ID・作品名・名義・副題・尺が mixes.json と同じであること
   for (const [card, id] of html.matchAll(/<a class="start-mix[^>]*href="https:\/\/youtu\.be\/([^"]*)"[\s\S]*?<\/a>/g)) {
     const m = [...mixes.values()].find((x) => x.id === id);
@@ -1547,18 +1672,20 @@ for (const s of musicPages) outputs.set(`music/${s}/index.html`, musicDetail(wor
 for (const s of releasePages) outputs.set(`releases/${s}/index.html`, releaseDetail(releases.get(s)));
 outputs.set('music/index.html', musicIndex());
 outputs.set('releases/index.html', releasesIndex());
-if (collections.length) {
-  const html = collectionsIndex();
-  // 特集のアンカー（slug）が、ページの枠や見出しの id と重ならないこと
+// アンカー（特集・長尺作品の slug）が、ページの枠や見出しの id と重ならないこと
+const uniqueIds = (html, file, what) => {
   const ids = [...html.matchAll(/\sid="([^"]*)"/g)].map((m) => m[1]);
-  for (const x of new Set(ids.filter((v, i) => ids.indexOf(v) !== i))) err(`collections/index.html: id「${x}」が重複（特集の slug を変える）`);
-  outputs.set('collections/index.html', html);
-}
+  for (const x of new Set(ids.filter((v, i) => ids.indexOf(v) !== i))) err(`${file}: id「${x}」が重複（${what}の slug を変える）`);
+  return html;
+};
+if (collections.length) outputs.set('collections/index.html', uniqueIds(collectionsIndex(), 'collections/index.html', '特集'));
+if (mixes.size) outputs.set('mixes/index.html', uniqueIds(mixesIndex(), 'mixes/index.html', '長尺作品'));
 outputs.set('404.html', notFoundPage());
-// sitemap の順：Home、楽曲一覧、楽曲（一覧と同じ順）、音楽特集、配信作品一覧、配信作品（新しい順）
+// sitemap の順：Home、楽曲一覧、楽曲（一覧と同じ順）、音楽特集、長尺作品、配信作品一覧、配信作品（新しい順）
 // 特集は楽曲の後・配信作品一覧の前（アンカーは別URLとして載せない）
 const indexable = PREVIEW ? ['/'] : ['/', '/music/', ...[...musicPages].map((s) => ({ s, d: datesOf(s)[0] })).sort((a, b) => b.d.localeCompare(a.d) || a.s.localeCompare(b.s)).map(({ s }) => musicUrl(s)),
   ...(collections.length ? ['/collections/'] : []),
+  ...(mixes.size ? [MIXES_URL] : []),
   '/releases/', ...[...releasePages].map((s) => releases.get(s)).sort((a, b) => b.releaseDate.localeCompare(a.releaseDate) || a.slug.localeCompare(b.slug)).map((r) => releaseUrl(r.slug))];
 outputs.set('sitemap.xml', sitemap(indexable));
 outputs.set('robots.txt', robots());
@@ -1579,7 +1706,7 @@ for (const dir of ['music', 'releases']) {
     if (statSync(join(d, name)).isDirectory() && existsSync(join(ROOT, p)) && !outputs.has(p)) stale.push(p);
   }
 }
-if (existsSync(join(ROOT, 'collections/index.html')) && !outputs.has('collections/index.html')) stale.push('collections/index.html');
+for (const p of ['collections/index.html', 'mixes/index.html']) if (existsSync(join(ROOT, p)) && !outputs.has(p)) stale.push(p);
 
 const normalize = (s) => s.replace(/\r\n/g, '\n');
 let changed = 0;

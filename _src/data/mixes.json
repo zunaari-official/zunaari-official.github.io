@@ -1,5 +1,6 @@
 {
   "schemaVersion": 1,
+  "featured": "beyond-the-winter-light",
   "mixes": [
     {
       "slug": "beyond-the-winter-light",
@@ -33,6 +34,35 @@
       "description": {
         "ja": "Neon OverdriveとIgnitionシリーズを中心につないだ、夜のドライブに寄り添う30分。",
         "en": "Thirty seamless minutes for late-night drives, built around Neon Overdrive and the Ignition series."
+      },
+      "image": {
+        "base": "images/works/night-drive-vol-3",
+        "widths": [640, 960, 1280],
+        "src": 960,
+        "width": 960,
+        "height": 540,
+        "alt": "Night Drive Vol.3 サムネイル"
+      }
+    },
+    {
+      "slug": "japanese-vocal-trance-mix-vol-2",
+      "id": "x-GRPoOqMqI",
+      "title": "Japanese Vocal Trance Mix Vol.2",
+      "artist": "AIRI",
+      "subtitle": "Emotional Uplifting Trance for Night Listening",
+      "published": "2026-05-16",
+      "durationSec": 2318,
+      "description": {
+        "ja": "光、再生、希望をテーマにつないだ、静かな夜のための日本語ボーカルトランス。",
+        "en": "Japanese vocal trance for quiet nights, built around light, rebirth and hope."
+      },
+      "image": {
+        "base": "images/works/japanese-vocal-trance-mix-vol-2",
+        "widths": [640, 960, 1280],
+        "src": 960,
+        "width": 960,
+        "height": 540,
+        "alt": "Japanese Vocal Trance Mix Vol.2 サムネイル"
       }
     },
     {
@@ -46,7 +76,100 @@
       "description": {
         "ja": "日本から世界を巡り、最後は帰る場所へ。全23曲、約94分の音楽の旅。",
         "en": "Twenty-three tracks, one 94-minute journey from Japan, across the world and finally home."
+      },
+      "image": {
+        "base": "images/works/a-dawn-journey-complete-edition",
+        "widths": [640, 960, 1280],
+        "src": 960,
+        "width": 960,
+        "height": 540,
+        "alt": "A Dawn Journey – Complete Edition サムネイル"
       }
+    },
+    {
+      "slug": "neon-rain-drive",
+      "id": "bpUXdQnm4Rg",
+      "title": "Neon Rain Drive",
+      "artist": "DJ Nova",
+      "subtitle": "30 Min Uplifting Trance for Night Drive",
+      "published": "2026-05-05",
+      "durationSec": 1831,
+      "description": {
+        "ja": "雨の夜とネオン街をテーマにした、ボーカルなしの30分。",
+        "en": "Thirty instrumental minutes inspired by rainy nights and neon-lit streets."
+      },
+      "image": {
+        "base": "images/works/neon-rain-drive",
+        "widths": [640, 960, 1280],
+        "src": 960,
+        "width": 960,
+        "height": 540,
+        "alt": "Neon Rain Drive サムネイル"
+      }
+    },
+    {
+      "slug": "signals-of-light",
+      "id": "LRL1akM_sSY",
+      "title": "Signals of Light",
+      "artist": "AIRI × AIRI SORA",
+      "subtitle": "Emotional Vocal Trance",
+      "published": "2026-06-07",
+      "durationSec": 2372,
+      "description": {
+        "ja": "夜から光へ。AIRIとAIRI SORAの歌声で描く、9章のひとつの物語。",
+        "en": "From night to light: one story in nine chapters, sung by AIRI and AIRI SORA."
+      },
+      "image": {
+        "base": "images/works/signals-of-light",
+        "widths": [640, 960, 1280],
+        "src": 960,
+        "width": 960,
+        "height": 540,
+        "alt": "Signals of Light サムネイル"
+      }
+    },
+    {
+      "slug": "uplifting-trance-mix-2026",
+      "id": "VSxHNbb99Bk",
+      "title": "Uplifting Trance Mix 2026",
+      "artist": "DJ Nova",
+      "subtitle": "30 Min Night Drive",
+      "published": "2026-04-25",
+      "durationSec": 1888,
+      "description": {
+        "ja": "静かな導入からラストへ向けて高まっていく、30分のアップリフティング・トランス。",
+        "en": "Thirty minutes of uplifting trance that builds from a calm opening toward the final track."
+      },
+      "image": {
+        "base": "images/works/uplifting-trance-mix-2026",
+        "widths": [640, 960, 1280],
+        "src": 960,
+        "width": 960,
+        "height": 540,
+        "alt": "Uplifting Trance Mix 2026 サムネイル"
+      }
+    }
+  ],
+  "playlists": [
+    {
+      "id": "PLlBXkh53K1aHrw676n1AqlBZMliojSG_I",
+      "title": "zunaari Story Mixes",
+      "note": { "ja": "物語でつなぐメドレー", "en": "Story-driven mixes" }
+    },
+    {
+      "id": "PLlBXkh53K1aFVXisK---O536f9c7-qjKF",
+      "title": "DJ Nova – Instrumental Medleys",
+      "note": { "ja": "ボーカルなしで流れるミックス", "en": "Instrumental mixes" }
+    },
+    {
+      "id": "PLlBXkh53K1aGq9MCYN_8gFaH1y9z_rq-P",
+      "title": "AIRI – Japanese Vocal Trance Mixes",
+      "note": { "ja": "日本語ボーカルのミックス", "en": "Japanese vocal mixes" }
+    },
+    {
+      "id": "PLVjdM1mLN6WE",
+      "title": "A Dawn Journey – Road to World Cup 2026",
+      "note": { "ja": "世界を巡る旅を第1作から", "en": "The journey from the first volume" }
     }
   ]
 }

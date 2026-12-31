@@ -1158,3 +1158,303 @@ a.chapter-nav__row:hover,
     clip: auto;
   }
 }
+
+/* ---------- 長尺作品（/mixes/） ---------- */
+/* 見出しと紹介文は、語の途中ではなく区切りで改行する */
+.mixes__line,
+.mixes__phrase {
+  display: inline-block;
+}
+
+.mixes__heading {
+  max-width: var(--content-width);
+  margin: 3.5rem auto 1.5rem;
+  font-size: clamp(1.2rem, 2.4vw, 1.6rem);
+  text-align: center;
+}
+
+/* 特集ページの長尺カードの直下から、長尺作品のページへ */
+.collection__mixes-more {
+  margin-top: 0.75rem;
+  text-align: center;
+}
+
+/* 作品の文字（先頭の1本と一覧のカードで共通） */
+.mix-artist {
+  color: var(--color-gold);
+  font-size: 0.78rem;
+  letter-spacing: 0.12em;
+}
+
+.mix-subtitle {
+  color: var(--text-secondary);
+  font-size: 0.8rem;
+  line-height: 1.6;
+  overflow-wrap: anywhere;
+}
+
+.mix-length {
+  align-self: flex-start;
+  width: fit-content;
+  margin-top: 0.6rem;
+  padding: 0.15rem 0.8rem;
+  border: 1px solid var(--color-gold);
+  border-radius: 999px;
+  color: var(--color-gold);
+  font-size: 0.75rem;
+  letter-spacing: 0.06em;
+  white-space: nowrap;
+}
+
+.mix-text {
+  margin-top: 0.6rem;
+  color: var(--text-primary);
+  font-size: 0.88rem;
+  line-height: 1.75;
+}
+
+.mix-text.en {
+  margin-top: 0.35rem;
+  color: var(--text-secondary);
+  font-size: 0.82rem;
+  font-style: italic;
+}
+
+/* 先頭の1本：画像を大きく、枠を淡い金色にして一覧と区別する */
+.mix-feature {
+  display: grid;
+  grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr);
+  align-items: center;
+  gap: 1.75rem;
+  max-width: var(--content-width);
+  margin: 2.5rem auto 0;
+  padding: 1.25rem;
+  background: var(--bg-elevated);
+  border: 1px solid rgba(205, 166, 106, 0.35);
+  border-radius: 12px;
+  scroll-margin-top: 6rem;
+}
+
+.mix-feature__img {
+  width: 100%;
+  height: auto;
+  aspect-ratio: 16 / 9;
+  object-fit: cover;
+  border-radius: 8px;
+}
+
+.mix-feature__label {
+  color: var(--color-gold);
+  font-size: 0.78rem;
+  letter-spacing: 0.06em;
+}
+
+.mix-feature h2 {
+  margin: 0.2rem 0 0.35rem;
+  font-size: clamp(1.3rem, 2.4vw, 1.6rem);
+  line-height: 1.35;
+  overflow-wrap: anywhere;
+}
+
+.mix-feature__links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+  margin-top: 1.1rem;
+}
+
+.mix-feature__links .button,
+.mix-card__watch {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  margin-top: 0;
+  padding: 0.4rem 1.2rem;
+  font-size: 0.8rem;
+  letter-spacing: 0.03em;
+  text-align: center;
+  scroll-margin-top: 6rem;
+  scroll-margin-bottom: 1.5rem;
+}
+
+/* 一覧（PCは3列、タブレットは2列、スマホは1列） */
+.mix-list {
+  list-style: none;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 1.5rem;
+  max-width: var(--content-width);
+  margin: 0 auto;
+  padding: 0;
+}
+
+.mix-card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  background: var(--bg-elevated);
+  border: 1px solid var(--border-subtle);
+  border-radius: 12px;
+  transition: border-color 0.35s ease, box-shadow 0.35s ease;
+  scroll-margin-top: 6rem;
+}
+
+.mix-card:hover {
+  border-color: rgba(205, 166, 106, 0.4);
+  box-shadow: 0 0 24px var(--glow-gold);
+}
+
+.mix-card__img {
+  width: 100%;
+  height: auto;
+  aspect-ratio: 16 / 9;
+  object-fit: cover;
+}
+
+.mix-card__body {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  padding: 1rem 1.1rem 1.1rem;
+}
+
+.mix-card h3 {
+  margin: 0.15rem 0 0.25rem;
+  font-size: 1.15rem;
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+}
+
+/* 文の量が違っても、視聴リンクはカードの下端にそろえる */
+.mix-card .mix-text:last-of-type {
+  margin-bottom: 1rem;
+}
+
+.mix-card__watch {
+  margin-top: auto;
+}
+
+.mix-card__watch::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+}
+
+/* 特集へのリンクは、カード全体に広げた視聴リンクの上に重ねる */
+.mix-card__collection {
+  position: relative;
+  z-index: 1;
+  align-self: center;
+  margin-bottom: -0.5rem;
+  font-size: 0.85rem;
+  text-align: center;
+  scroll-margin-top: 6rem;
+  scroll-margin-bottom: 1.5rem;
+}
+
+/* 公式チャンネルの再生リスト（1行が1つのリンク） */
+.mix-playlists {
+  max-width: 960px;
+  margin: 0 auto;
+  padding: 0;
+  border-top: 1px solid var(--border-subtle);
+}
+
+.mix-playlists li {
+  position: relative; /* 読み上げ用に隠した文字を行の中に置く */
+  border-bottom: 1px solid var(--border-subtle);
+}
+
+.mix-playlists a {
+  display: block;
+  padding: 0.8rem 0.3rem;
+  scroll-margin-top: 6rem;
+  scroll-margin-bottom: 1.5rem;
+}
+
+.mix-playlists__title {
+  display: block;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+.mix-playlists__title::after {
+  content: "\00a0↗";
+  color: var(--color-gold);
+}
+
+.mix-playlists__note {
+  display: block;
+  color: var(--text-secondary);
+  font-size: 0.82rem;
+  line-height: 1.6;
+}
+
+.mix-playlists a:hover .mix-playlists__title,
+.mix-playlists a:focus-visible .mix-playlists__title {
+  color: var(--color-gold);
+}
+
+.mixes > .detail__back {
+  max-width: 960px;
+  margin: 3.5rem auto 0;
+}
+
+@media (max-width: 1023px) {
+  .mix-list {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 600px) {
+  .mixes__line {
+    display: block;
+  }
+
+  .mixes__sep {
+    display: none;
+  }
+
+  .mixes__heading {
+    margin: 2.5rem auto 1rem;
+  }
+
+  .mix-feature {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0.9rem;
+    margin-top: 1.5rem;
+    padding: 0.9rem;
+  }
+
+  .mix-feature__links .button {
+    width: 100%;
+    padding-inline: 0.5rem;
+  }
+
+  .mix-list {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 1.1rem;
+  }
+
+  /* 一覧は選びやすさを優先し、紹介文を省く（先頭の1本は日英とも残す） */
+  .mix-card .mix-text {
+    display: none;
+  }
+
+  .mix-card__body {
+    padding: 0.8rem 0.9rem 0.9rem;
+  }
+
+  .mix-card .mix-length {
+    margin-bottom: 0.8rem;
+  }
+}
+
+/* ごく狭い画面でも、題名を語の途中で折らない */
+@media (max-width: 374px) {
+  .mixes > h1 {
+    font-size: 1.35rem;
+  }
+}
